@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>임장 동선 위성지도</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif}
+#map{position:absolute;inset:0}
+.bar{position:absolute;z-index:1000;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+.cap{background:rgba(14,22,34,.88);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;flex:1}
+.btn{background:#fff;border:0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.pin{width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:700 12px/23px system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.me{width:18px;height:18px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,140,255,.3)}
+.pop b{font-size:15px}.pop .r{display:flex;gap:6px;margin-top:8px}.pop a{flex:1;text-align:center;padding:9px 6px;border-radius:8px;font-weight:700;text-decoration:none;font-size:14px}
+.legend{position:absolute;z-index:1000;left:10px;bottom:22px;background:rgba(14,22,34,.85);color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 10px;max-width:calc(100% - 20px)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;border:1.5px solid #fff;vertical-align:-1px}
+</style></head><body>
+<div id="map"></div>
+<div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="meBtn">📍 내 위치</button></div>
+<div class="legend"><span><i style="background:#ef6a1c"></i>다음</span><span><i style="background:#1d4ea0"></i>갈 곳</span><span><i style="background:#178a5c"></i>공실</span><span><i style="background:#d64545"></i>사용중</span><span><i style="background:#8a96a6"></i>못봄</span><span><i style="background:#7a5cc7"></i>접수</span><span><i style="background:#2a8fb8"></i>기존매물</span></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D={s:[],d:[]};try{D=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+const COL={공실:'#178a5c',사용중:'#d64545',못봄:'#8a96a6',기존매물:'#2a8fb8',접수:'#7a5cc7'};
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
+const lbl=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+const map=L.map('map',{zoomControl:false,layers:[sat,lbl]});
+L.control.layers({'위성':L.layerGroup([sat,lbl]),'일반 지도':osm},null,{position:'bottomright'}).addTo(map);
+L.control.zoom({position:'bottomright'}).addTo(map);
+const pin=(t,c,big)=>L.divIcon({className:'',html:`<div class="pin" style="background:${c};${big?'transform:scale(1.25)':''}">${esc(t)}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+const pop=(x,label)=>`<div class="pop"><b>${esc(label)}. ${esc(x.a.replace(/^(충청북도|충청남도|경기도)\s*/,''))}</b>${x.st?`<div>${esc(x.st)}</div>`:''}<div class="r"><a style="background:#0064ff;color:#fff" target="_blank" rel="noopener" href="index.html?q=${encodeURIComponent(x.a)}">🚗 티맵</a><a style="background:#fee500;color:#191919" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${encodeURIComponent(x.a)}">카카오맵</a></div></div>`;
+const pts=[];
+for(const x of D.d||[]){const c=COL[x.st]||'#178a5c';L.marker([x.y,x.x],{icon:pin(x.st==='접수'?'접':'✓',c)}).addTo(map).bindPopup(pop(x,'✓'))}
+const line=[];if(D.st)line.push([D.st.y,D.st.x]);
+(D.s||[]).forEach((x,i)=>{const n=(D.from||1)+i;line.push([x.y,x.x]);pts.push([x.y,x.x]);
+  L.marker([x.y,x.x],{icon:pin(n,i===0?'#ef6a1c':(COL[x.st]||'#1d4ea0'),i===0),zIndexOffset:i===0?1000:-i}).addTo(map).bindPopup(pop(x,n))});
+if(line.length>1)L.polyline(line,{color:'#fff',weight:7,opacity:.85}).addTo(map),L.polyline(line,{color:'#ef6a1c',weight:4,dashArray:'8 8'}).addTo(map);
+if(D.st){pts.push([D.st.y,D.st.x]);L.marker([D.st.y,D.st.x],{icon:L.divIcon({className:'',html:'<div class="pin" style="background:#ef6a1c;border-radius:6px">출</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map)}
+if(pts.length)map.fitBounds(pts,{padding:[40,40]});else map.setView([36.93,127.6],11);
+document.getElementById('cap').textContent=(D.t||'임장 동선')+(D.s&&D.s.length?` · ${D.from||1}~${(D.from||1)+D.s.length-1}번`:'');
+let me=null,first=true;
+function track(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+  if(!me)me=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(map);else me.setLatLng(ll);
+  if(first){first=false;map.setView(ll,Math.max(map.getZoom(),14))}},()=>{},{enableHighAccuracy:true,maximumAge:5000})}
+document.getElementById('meBtn').onclick=()=>{first=true;if(me)map.setView(me.getLatLng(),15);track()};
+track();
+}
+</script></body></html>
