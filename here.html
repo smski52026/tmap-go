@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>현위치 잡기</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;background:#0f1720;color:#e8eef5;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.box{width:min(92vw,420px);text-align:center;padding:24px}
+h1{font-size:20px;margin:0 0 6px}#where{font-size:26px;font-weight:800;margin:18px 0 6px;line-height:1.3}
+#sub{color:#9fb0c2;font-size:14px;min-height:20px}
+button{width:100%;padding:18px;font-size:19px;font-weight:800;border:0;border-radius:14px;margin-top:18px;background:#2f8cff;color:#fff}
+button.sec{background:#243140;color:#e8eef5;font-size:16px;padding:14px}
+#done{display:none;margin-top:16px;font-size:16px;line-height:1.5;color:#7ee0a5}
+</style></head><body><div class="box">
+<h1>📍 지금 위치 잡는 중</h1>
+<div id="where">GPS 확인 중…</div><div id="sub"></div>
+<button id="go" style="display:none">복사하고 임장 퀘스트로 돌아가기</button>
+<button id="retry" class="sec" style="display:none">다시 잡기</button>
+<div id="done">복사했어요 ✅<br>임장 퀘스트 탭으로 돌아가면 자동으로 시작돼요.<br>안 되면 위치 칸을 길게 눌러 <b>붙여넣기</b> 하세요.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let RI=null,txt='';
+fetch('ri.json').then(r=>r.json()).then(j=>{RI=j;if(last)show(last)});
+let last=null;
+function km(a,b,c,d){const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function show(p){last=p;const {latitude:la,longitude:lo,accuracy:ac}=p.coords;let name='';
+  if(RI){let best=null,bd=1e9;for(const [n,a,b] of RI){const d=km(la,lo,a,b);if(d<bd){bd=d;best=n}}name=best||''}
+  txt=`현위치 ${la.toFixed(5)},${lo.toFixed(5)}${name?' '+name:''}`;
+  $('where').textContent=name||`${la.toFixed(5)}, ${lo.toFixed(5)}`;
+  $('sub').textContent=`정확도 약 ${Math.round(ac)}m`;$('go').style.display='block';$('retry').style.display='block'}
+function fail(e){$('where').textContent='위치를 못 잡았어요';$('sub').textContent=e.code===1?'위치 권한을 허용해 주세요 (주소창 왼쪽 자물쇠 → 권한)':'GPS가 잡히는 곳에서 다시 눌러 주세요';$('retry').style.display='block'}
+function get(){$('where').textContent='GPS 확인 중…';navigator.geolocation.getCurrentPosition(show,fail,{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+$('retry').onclick=get;
+$('go').onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+  $('done').style.display='block';$('go').textContent='복사 완료 ✅';setTimeout(()=>{window.close()},700)};
+get();
+</script></body></html>
