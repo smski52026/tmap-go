@@ -17,13 +17,13 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 </style></head><body>
 <div id="map"></div>
 <div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="meBtn">📍 내 위치</button></div>
-<div class="legend"><span><i style="background:#ef6a1c"></i>다음</span><span><i style="background:#1d4ea0"></i>갈 곳</span><span><i style="background:#178a5c"></i>공실</span><span><i style="background:#d64545"></i>사용중</span><span><i style="background:#8a96a6"></i>못봄</span><span><i style="background:#7a5cc7"></i>접수</span><span><i style="background:#2a8fb8"></i>기존매물</span></div>
+<div class="legend"><span><i style="background:#ef6a1c"></i>다음</span><span><i style="background:#1d4ea0"></i>갈 곳</span><span><i style="background:#178a5c"></i>공실</span><span><i style="background:#d64545"></i>사용중</span><span><i style="background:#c98a00"></i>거래중</span><span><i style="background:#8a96a6"></i>못봄</span><span><i style="background:#5d6878"></i>패스</span><span><i style="background:#7a5cc7"></i>접수</span><span><i style="background:#2a8fb8"></i>기존매물</span></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D={s:[],d:[]};try{D=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
-const COL={공실:'#178a5c',사용중:'#d64545',못봄:'#8a96a6',기존매물:'#2a8fb8',접수:'#7a5cc7'};
+const COL={공실:'#178a5c',사용중:'#d64545',거래중:'#c98a00',못봄:'#8a96a6',패스:'#5d6878',기존매물:'#2a8fb8',접수:'#7a5cc7'};
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
 const lbl=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});
 const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
