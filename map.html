@@ -13,20 +13,21 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .tools{position:absolute;z-index:10;right:10px;top:58px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .pin{width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:800 12px/23px system-ui;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.6);cursor:pointer}
 .pin.big{width:34px;height:34px;line-height:29px;font-size:14px;box-shadow:0 0 0 4px rgba(239,106,28,.45),0 1px 6px rgba(0,0,0,.6)}
-.pin.fin{width:20px;height:20px;font-size:10px;line-height:15px;border-width:2px;opacity:.92}
+.pin.fin{width:26px;height:26px;font-size:12px;line-height:21px;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 0 10px 3px var(--c)}
 .me{width:18px;height:18px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 7px rgba(47,140,255,.3)}
 .pop{position:relative;background:#fff;color:#14202e;border-radius:12px;padding:10px 12px;min-width:220px;max-width:280px;box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:13px;line-height:1.45;margin-bottom:22px}
 .pop b{font-size:15px;display:block;padding-right:22px}.pop .x{all:unset;cursor:pointer;position:absolute;right:8px;top:6px;font-size:18px;color:#5b6878}
 .pop .r{display:flex;gap:6px;margin-top:8px}.pop a{flex:1;text-align:center;padding:9px 4px;border-radius:8px;font-weight:800;text-decoration:none;font-size:13px}
-.legend{position:absolute;z-index:10;left:10px;bottom:20px;background:rgba(14,22,34,.86);color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 10px;max-width:calc(100% - 80px)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;border:1.5px solid #fff;vertical-align:-1px}
+.legend{position:absolute;z-index:10;left:10px;bottom:20px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:rgba(14,22,34,.88);border:2px solid var(--c);color:#fff;font-size:13px;font-weight:800;opacity:.45}
+.chip.on{opacity:1}.chip i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
 .mlab{background:#fff;border:2px solid #ef6a1c;border-radius:8px;padding:3px 8px;font:800 13px system-ui;color:#111;white-space:nowrap;pointer-events:none}
 #msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;background:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;max-width:90vw;text-align:center}
 </style></head><body>
 <div id="map"></div>
 <div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="typeBtn">일반지도</button><button class="btn" id="meBtn">📍 내 위치</button></div>
 <div class="tools"><button class="btn" data-m="dist">📏 거리</button><button class="btn" data-m="area">⬛ 면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
-<div class="legend"><span><i style="background:#ef6a1c"></i>다음</span><span><i style="background:#1d4ea0"></i>갈 곳</span><span><i style="background:#178a5c"></i>공실</span><span><i style="background:#d64545"></i>사용중</span><span><i style="background:#c98a00"></i>거래완료</span><span><i style="background:#8a96a6"></i>못봄</span><span><i style="background:#5d6878"></i>패스</span><span><i style="background:#7a5cc7"></i>접수</span><span><i style="background:#2a8fb8"></i>기존매물</span></div>
+<div class="legend" id="chips"></div>
 <div id="msg" hidden></div>
 <script>
 // 카카오 JavaScript 키 (https://smski52026.github.io 도메인에서만 작동)
@@ -34,7 +35,8 @@ const KAKAO_KEY='f066c2f237a991563baeb0beaeb49a91';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(t,ms)=>{const m=$('msg');m.textContent=t;m.hidden=!t;clearTimeout(say.h);if(t&&ms)say.h=setTimeout(()=>m.hidden=true,ms)};
-const COL={공실:'#178a5c',사용중:'#d64545',거래완료:'#c98a00',못봄:'#8a96a6',패스:'#5d6878',기존매물:'#2a8fb8',접수:'#7a5cc7'};
+const COL={공실:'#1fc46e',사용중:'#ff4d4d',거래완료:'#ffb300',못봄:'#9aa6b6',패스:'#6b7686',기존매물:'#2ab3e6',접수:'#a07cff'};
+const MARK={공실:'공',사용중:'사',거래완료:'거',못봄:'못',패스:'패',기존매물:'기',접수:'접'};
 
 // 주소 뒤 #z=… (압축) 또는 #{…} (예전 방식) 읽기
 async function readHash(){
@@ -71,13 +73,13 @@ async function start(){
     el.addEventListener('mousedown',e=>e.stopPropagation());el.addEventListener('touchstart',e=>e.stopPropagation());
     pop.setContent(el);pop.setPosition(pos);pop.setMap(map);
   };
-  const addPin=(x,text,color,cls,z,label)=>{
-    const pos=LL(x.y,x.x),el=document.createElement('div');el.className='pin'+(cls?' '+cls:'');el.style.background=color;el.textContent=text;
+  const GR={};const addPin=(x,text,color,cls,z,label,cat)=>{
+    const pos=LL(x.y,x.x),el=document.createElement('div');el.className='pin'+(cls?' '+cls:'');el.style.background=color;el.style.setProperty('--c',color);el.textContent=text;
     el.onclick=e=>{e.stopPropagation();if(mode)return;openPop(x,label,pos)};
-    new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:z,map});bounds.extend(pos);nb++;
+    const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:z,map});(GR[cat]=GR[cat]||[]).push(ov);bounds.extend(pos);nb++;
   };
   // 체크한 곳 (작게)
-  for(const x of D.d||[])addPin(x,x.st==='접수'?'접':'✓',COL[x.st]||'#178a5c','fin',1,'✓');
+  for(const x of D.d||[]){const st=COL[x.st]?x.st:'공실';addPin(x,MARK[st],COL[st],'fin',st==='공실'?12:st==='사용중'?11:st==='거래완료'?10:5,'✓',st)}
   // 동선 선: 출발점 → 남은 곳 전체
   const line=[];
   if(D.st){const p=LL(D.st.y,D.st.x);line.push(p);bounds.extend(p);nb++;
@@ -85,10 +87,14 @@ async function start(){
     new K.CustomOverlay({position:p,content:el,xAnchor:.5,yAnchor:.5,zIndex:40,map})}
   const S=D.s||[];S.forEach(x=>line.push(LL(x.y,x.x)));
   if(line.length>1){
-    new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2});
-    new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3});
+    GR.갈곳=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
-  S.forEach((x,i)=>{const n=(D.from||1)+i;addPin(x,n,i===0?'#ef6a1c':(COL[x.st]||'#1d4ea0'),i===0?'big':'',i===0?30:20-Math.min(i,15),n)});
+  S.forEach((x,i)=>{const n=(D.from||1)+i;addPin(x,n,i===0?'#ef6a1c':'#1d4ea0',i===0?'big':'',i===0?30:20-Math.min(i,15),n,'갈곳')});
+  // 아래 칩: 눌러서 종류별로 켜고 끄기
+  const CH=[['갈곳','갈 곳','#1d4ea0']].concat(Object.keys(COL).map(k=>[k,k,COL[k]]));
+  const cnt=k=>k==='갈곳'?S.length:(D.d||[]).filter(x=>(COL[x.st]?x.st:'공실')===k).length;
+  $('chips').innerHTML=CH.filter(c=>cnt(c[0])).map(([k,l,c])=>`<button class="chip on" data-k="${k}" style="--c:${c}"><i></i>${l} ${cnt(k)}</button>`).join('');
+  $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=!b.classList.contains('on');b.classList.toggle('on',on);(GR[b.dataset.k]||[]).forEach(o=>o.setMap(on?map:null));pop.setMap(null)};
   if(nb)map.setBounds(bounds,60,60,60,60);
   const km=line.length>1?(new K.Polyline({path:line}).getLength()/1000):0;
   $('cap').textContent=(D.t||'임장 동선')+(S.length?` · 갈 곳 ${S.length}곳`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
