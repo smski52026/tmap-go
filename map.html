@@ -95,7 +95,13 @@ async function start(){
   const cnt=k=>k==='갈곳'?S.length:(D.d||[]).filter(x=>(COL[x.st]?x.st:'공실')===k).length;
   $('chips').innerHTML=CH.filter(c=>cnt(c[0])).map(([k,l,c])=>`<button class="chip on" data-k="${k}" style="--c:${c}"><i></i>${l} ${cnt(k)}</button>`).join('');
   $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=!b.classList.contains('on');b.classList.toggle('on',on);(GR[b.dataset.k]||[]).forEach(o=>o.setMap(on?map:null));pop.setMap(null)};
-  if(nb)map.setBounds(bounds,60,60,60,60);
+  let mv=null;try{mv=JSON.parse(sessionStorage.getItem('mv')||'null');sessionStorage.removeItem('mv')}catch(e){}
+  if(mv){map.setLevel(mv.lv);map.setCenter(LL(mv.la,mv.lo));say('새 결과로 바꿨어요',1800)}else if(nb)map.setBounds(bounds,60,60,60,60);
+  // 임장 퀘스트에서 결과를 누르면 복사해 둔 새 동선을, 이 탭으로 돌아올 때 읽어서 바로 바꿈
+  const pull=async()=>{try{const t=((await navigator.clipboard.readText())||'').trim();if(!t.startsWith('IMJANGMAP#'))return;const h=t.slice(9);if(h===location.hash)return;
+    const c=map.getCenter();try{sessionStorage.setItem('mv',JSON.stringify({la:c.getLat(),lo:c.getLng(),lv:map.getLevel()}))}catch(e){}
+    location.replace('map.html?v='+Date.now()+h)}catch(e){}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('focus',pull);
   const km=line.length>1?(new K.Polyline({path:line}).getLength()/1000):0;
   $('cap').textContent=(D.t||'임장 동선')+(S.length?` · 갈 곳 ${S.length}곳`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
   K.event.addListener(map,'click',()=>{if(!mode)pop.setMap(null)});
