@@ -50,6 +50,7 @@ const ln=line;
 if(ln.length>1)L.polyline(ln,{color:'#fff',weight:7,opacity:.85}).addTo(map),L.polyline(ln,{color:'#ef6a1c',weight:4,dashArray:'8 8'}).addTo(map);
 if(D.st){pts.push([D.st.y,D.st.x]);L.marker([D.st.y,D.st.x],{icon:L.divIcon({className:'',html:'<div class="pin" style="background:#ef6a1c;border-radius:6px">출</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map)}
 if(pts.length)map.fitBounds(pts,{padding:[40,40]});else map.setView([36.93,127.6],11);
+if(/k=0/.test(location.search)){const b=document.createElement('a');b.className='btn';b.textContent='카카오로 다시';b.href='map.html?r='+Date.now()+location.hash;document.querySelector('.bar').insertBefore(b,document.getElementById('meBtn'))}
 document.getElementById('cap').textContent=(D.t||'임장 동선')+(D.s&&D.s.length?` · 갈 곳 ${D.s.length}곳`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'');
 let me=null,first=true;
 function track(){if(!navigator.geolocation)return;navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];

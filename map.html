@@ -47,12 +47,12 @@ async function readHash(){
   }catch(e){return {s:[],d:[]}}
 }
 // 카카오가 안 뜨면(도메인 미등록 등) 예전 위성지도로
-const fallback=()=>location.replace('map-esri.html'+location.hash);
-let loaded=false;const tm=setTimeout(()=>{if(!loaded)fallback()},9000);
+const fallback=()=>{if(loaded)return;loaded=true;location.replace('map-esri.html?k=0'+location.hash)};
+let loaded=false;const tm=setTimeout(fallback,20000);
 const sc=document.createElement('script');
 sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&autoload=false';
 sc.onerror=fallback;
-sc.onload=()=>{if(!window.kakao||!kakao.maps){fallback();return}kakao.maps.load(()=>{loaded=true;clearTimeout(tm);start()})};
+sc.onload=()=>{if(!window.kakao||!kakao.maps){fallback();return}kakao.maps.load(()=>{if(loaded)return;loaded=true;clearTimeout(tm);start()})};
 document.head.appendChild(sc);
 
 async function start(){
