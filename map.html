@@ -172,13 +172,13 @@ async function start(){
   // ===== 위 지역 탭 =====
   const GUNS=[...new Set(SALL0.map(x=>x.g).filter(Boolean))].sort((a,b)=>SALL0.filter(x=>x.g===b).length-SALL0.filter(x=>x.g===a).length);
   const near=arr=>{const left=arr.slice(),out=[];let p=ME||D.st||left[0];while(left.length){let bi=0,bd=1e18;for(let i=0;i<left.length;i++){const d=(left[i].y-p.y)**2+((left[i].x-p.x)*.8)**2;if(d<bd){bd=d;bi=i}}p=left.splice(bi,1)[0];out.push(p)}
-    const hot=out.filter(x=>x.n);return hot.length?near0(hot).concat(near0(out.filter(x=>!x.n),hot[hot.length-1])):out};
+    const hot=D.nf?out.filter(x=>x.n):[];return hot.length?near0(hot).concat(near0(out.filter(x=>!x.n),hot[hot.length-1])):out};
   const near0=(arr,st)=>{const left=arr.slice(),out=[];let p=st||ME||D.st||left[0];while(left.length){let bi=0,bd=1e18;for(let i=0;i<left.length;i++){const d=(left[i].y-p.y)**2+((left[i].x-p.x)*.8)**2;if(d<bd){bd=d;bi=i}}p=left.splice(bi,1)[0];out.push(p)}return out};
   // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 이번 주 새 먼저 그다음 가까운 순
   const emdOf=x=>(x.a||'').split(' ')[1]||'';
   let REG=(SALL[0]&&SALL[0].g)||GUNS[0]||'',EMD='',GOPEN=false;
   const qOk=x=>{const q=EMD.replace(/\s+/g,' ').trim();if(!q)return true;const a=(x.a||'').replace(/\s+/g,'');return q.split(' ').every(w=>a.includes(w))};
-  const pick=()=>{const arr=SALL0.filter(x=>x.g===REG&&qOk(x));SALL=near0(arr.filter(x=>x.n)).concat(near0(arr.filter(x=>!x.n),arr.filter(x=>x.n).slice(-1)[0]));ci=0};
+  const pick=()=>{const arr=SALL0.filter(x=>x.g===REG&&qOk(x));SALL=D.nf?near0(arr.filter(x=>x.n)).concat(near0(arr.filter(x=>!x.n),arr.filter(x=>x.n).slice(-1)[0])):near0(arr);ci=0};/* 12/14: 기본은 새 매물도 가까운 순에 섞음, 퀘스트에서 '새 먼저'를 켜면 nf=1 */
   const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
     if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="row1"><span id="gunRow"></span></div><div class="rrow" id="gunList"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소 찾기" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
       /* 12/14 대표님 배치: 내 위치는 지역 버튼 옆, 거리·면적은 검색칸 옆 */
