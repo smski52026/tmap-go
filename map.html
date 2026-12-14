@@ -58,6 +58,10 @@ body.hasCard .legend{bottom:240px}
 .cap{visibility:hidden}.regs .rg{white-space:nowrap}.regs{right:10px!important}.bar{display:none!important}
 #row1{align-items:center;gap:8px;overflow:visible}#gunRow{display:flex;gap:6px;align-items:center}#row1 #meBtn{pointer-events:auto;padding:12px 14px;font-size:15px}
 .srch{max-width:none!important;align-items:stretch}.srch .tools{position:static!important;display:flex!important;flex-direction:row!important;gap:6px;margin:0!important;top:auto!important;right:auto!important}.srch .tools .btn{padding:10px 10px;font-size:14px}
+.srch{position:absolute;z-index:26;left:8px;right:8px;display:none!important}.srch.open{display:flex!important}body.srchOpen .legend{display:none!important}
+#row1 .tools{position:static!important;display:flex!important;flex-direction:row!important;gap:6px;margin:0!important}#row1 .tools .btn{padding:10px 10px;font-size:14px}#row1 #meBtn{padding:9px 11px!important;font-size:18px!important}
+.nowc .ar{display:flex;gap:8px;align-items:center}.nowc .ar .a{flex:1;min-width:0}.nowc .fnd{all:unset;cursor:pointer;flex:none;border:2px solid #cfd6df;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:800;color:#14202e}
+.nowc .r .chk{background:#7a5cc7;color:#fff}.nowc .r .chk.on{background:#5b3fb0}.nowc .r.rs[hidden]{display:none}
 .legend{flex-wrap:nowrap!important;max-width:calc(100% - 20px)!important}.legend .chip{white-space:nowrap}#gunList{flex-wrap:wrap}.srch{display:flex;gap:6px;max-width:330px}.srch input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #f07020;background:rgba(14,22,34,.9);color:#fff}.srch input::placeholder{color:#b8c2cf}.srch button{flex:none;width:46px;border-radius:12px;border:0;background:rgba(14,22,34,.9);color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}.qn{white-space:nowrap;align-self:center;background:rgba(14,22,34,.9);color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px}.regs{position:absolute;z-index:11;left:10px;right:150px;top:10px;display:flex;flex-direction:column;gap:6px}
 .rrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rrow::-webkit-scrollbar{display:none}
 .rg.sm{font-size:14px;padding:6px 10px;flex:none;white-space:nowrap}
@@ -136,7 +140,7 @@ async function start(){
     const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:z,map});(GR[cat]=GR[cat]||[]).push(ov);if(cat!=='다녀온곳'){bounds.extend(pos);nb++}
   };
   // 체크한 곳 (작게)
-  for(const x of D.d||[]){const st=COL[x.st]?x.st:'공실';addPin(x,'',COL[st],'fin',st==='공실'?12:st==='사용중'?11:st==='거래완료'?10:5,'✓ '+st,'다녀온곳')}
+  for(const x of []){/* 12/14: 다녀온 곳은 지도에서 뺌 */const st=COL[x.st]?x.st:'공실';addPin(x,'',COL[st],'fin',st==='공실'?12:st==='사용중'?11:st==='거래완료'?10:5,'✓ '+st,'다녀온곳')}
   // 동선 선: 출발점 → 남은 곳 전체
   const line=[];
   if(D.st){const p=LL(D.st.y,D.st.x);line.push(p);bounds.extend(p);nb++;
@@ -160,7 +164,7 @@ async function start(){
   // 아래 칩: 눌러서 종류별로 켜고 끄기
   // 아래 범례: 색이 뭔지 + 눌러서 그 색만 숨기기/보이기
   // 아래 범례: 3개만 (갈 곳 · 이번 주 새 · 다녀온 곳). 눌러서 숨기기/보이기
-  const mkChips=()=>{const LG=[['g','갈 곳','#2456b8',SALL.filter(x=>!x.n).length],['n','이번 주 새','#00e5ff',SALL.filter(x=>x.n).length],['d','다녀온 곳','#9aa6b6',(D.d||[]).length]];
+  const mkChips=()=>{const LG=[['g','갈 곳','#2456b8',SALL.filter(x=>!x.n).length],['n','이번 주 새','#00e5ff',SALL.filter(x=>x.n).length]];
   $('chips').innerHTML=LG.filter(r=>r[3]||r[0]==='n').map(([k,l,c,n])=>`<button class="chip${(k==='d'?false:HID.has(k))?' off':''}" data-k="${k}" style="--c:${c}"><i></i>${l} ${n.toLocaleString()}</button>`).join('')};mkChips();
   $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const off=!b.classList.contains('off');b.classList.toggle('off',off);
     if(k==='d'){(GR.다녀온곳||[]).forEach(o=>o.setMap(off?null:map))}else{off?HID.add(k):HID.delete(k);gOv.forEach(o=>{if(o.g===k)o.setMap(off?null:map)})}pop.setMap(null)};
@@ -178,23 +182,23 @@ async function start(){
   const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
     if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="row1"><span id="gunRow"></span></div><div class="rrow" id="gunList"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소 찾기" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
       /* 12/14 대표님 배치: 내 위치는 지역 버튼 옆, 거리·면적은 검색칸 옆 */
-      $('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('regs').querySelector('.srch').appendChild(tl);
+      $('meBtn').textContent='📍';$('meBtn').setAttribute('aria-label','내 위치');$('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('row1').appendChild(tl);document.body.appendChild($('regs').querySelector('.srch'));
       let tm=null;$('qIn').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{EMD=$('qIn').value;apply(true)},350)});
-      $('qX').onclick=()=>{$('qIn').value='';EMD='';apply(true)}}
+      $('qX').onclick=()=>{$('qIn').value='';EMD='';document.querySelector('.srch').classList.remove('open');document.body.classList.remove('srchOpen');apply(true)}}
     $('gunRow').innerHTML=`<button class="rg on" data-tog="1">${esc(REG)} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
     $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button class="rg sm${REG===g?' on':''}" data-g="${esc(g)}">${esc(g)} ${cnt(g)}</button>`).join(''):'';
     $('gunList').hidden=!GOPEN;$('regs').hidden=!GUNS.length};
   const apply=fit=>{pick();mkRegs();mkChips();drawPage(fit);window.IMCARD&&window.IMCARD();pop.setMap(null);$('cap').textContent=REG+(EMD?' '+EMD:'')+` · 갈 곳 ${SALL.length.toLocaleString()}곳`};
   $('regs').onclick=e=>{const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}GOPEN=false;if(b.dataset.g!=null){REG=b.dataset.g}apply(true)};
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
-  const updCard=()=>{const c=$('nowc');if(!SALL.length){c.hidden=true;document.body.classList.remove('hasCard');return}
+  let CHKO=false;const updCard=()=>{const c=$('nowc');if(!SALL.length){c.hidden=true;document.body.classList.remove('hasCard');return}
     const x=SALL[ci],q=encodeURIComponent(x.a);
     const from=ME||D.st,dk=from?kmOf(from,x):null;
     const info=[['내 매물','거의 확실','의심','시장 매물'][x.c]||'',x.i||''].filter(Boolean).join(' · ');
     c.innerHTML=`<div class="t">${ci===0?'🚩 지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}<span class="sp"></span>${dk!=null?`<span style="color:#1d4ea0">${ME?'내 위치에서 ':''}${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
-      <div class="a" id="ncA">${esc(x.a)}</div><div class="i">${x.n?'<span class="nb">이번 주 새</span>':''}${esc(info)}</div>
-      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a>${x.t?`<a class="call" href="tel:${esc(x.t.replace(/[^0-9]/g,''))}">📞 전화</a>`:''}<button class="nx2" id="ncN">다음 ›</button></div><div class="r rs"><button class="rk" data-r="공실" style="--k:#178a5c">공실</button><button class="rk" data-r="사용중" style="--k:#d64545">사용중</button><button class="rk" data-r="접수" style="--k:#7a5cc7">접수</button><button class="rk" data-r="" style="--k:#46566b">그 외 ›</button></div><div class="hint">누르면 임장 퀘스트로 넘어가 이 곳에 바로 체크돼요</div>`;
-    c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend');if(lg)requestAnimationFrame(()=>{lg.style.bottom=(c.offsetHeight+28)+'px'})}
+      <div class="ar"><div class="a" id="ncA">${esc(x.a)}</div><button class="fnd" id="ncF" aria-label="주소 찾기">🔍 찾기</button></div><div class="i">${x.n?'<span class="nb">이번 주 새</span>':''}${esc(info)}</div>
+      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a><button class="chk${CHKO?' on':''}" id="ncC">✅ 체크 ${CHKO?'▲':'▼'}</button><button class="nx2" id="ncN">다음 ›</button></div><div class="r rs"${CHKO?'':' hidden'}><button class="rk" data-r="공실" style="--k:#178a5c">공실</button><button class="rk" data-r="사용중" style="--k:#d64545">사용중</button><button class="rk" data-r="접수" style="--k:#7a5cc7">접수</button><button class="rk" data-r="" style="--k:#46566b">그 외 ›</button></div>`;
+    c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend'),sr=document.querySelector('.srch');requestAnimationFrame(()=>{if(lg)lg.style.bottom=(c.offsetHeight+28)+'px';if(sr)sr.style.bottom=(c.offsetHeight+16)+'px'})}
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
     // 체크는 임장 퀘스트에서: 연 창이 있으면 그 창에 주소를 보내고, 없으면(휴대폰 등) 주소를 복사해 임장 퀘스트를 엶
@@ -204,6 +208,7 @@ async function start(){
       try{await navigator.clipboard.writeText('IMJANGGO '+(r||'열기')+'|'+x.a+'|'+Date.now())}catch(e){}
       if(sent){say((r?'‘'+r+'’ 체크를 ':'이 곳을 ')+'임장 퀘스트로 보냈어요. 그 탭에서 확인하세요',3000);try{window.opener.focus()}catch(e){}}
       else location.href='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz'});
+    $('ncC').onclick=()=>{CHKO=!CHKO;updCard()};$('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
     $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
   window.IMCARD=updCard;updCard();
