@@ -182,32 +182,20 @@ async function start(){
     const txt=mode==='area'?(path.length>2?fmtA(shape.getArea())+' · 둘레 '+fmtL(len):'점을 더 찍어 주세요'):fmtL(len);
     lab.setPosition(p);lab.setContent('<div class="mlab">'+txt+'</div>')});
 }
-// ===== 전체 매물 (잠가 둔 idata.json) =====
-const sp0=new URLSearchParams(location.search);
-let IKEY='';try{IKEY=sp0.get('k')||localStorage.getItem('im-key')||'';if(sp0.get('k'))localStorage.setItem('im-key',IKEY)}catch(e){IKEY=sp0.get('k')||''}
-if(sp0.get('k')){sp0.delete('k');history.replaceState(null,'',location.pathname+(sp0.toString()?'?'+sp0:'')+location.hash)}
+// ===== 전체 매물: 임장 퀘스트(공유한 사람만 열 수 있음)가 이 창을 열면, 그 창에서 직접 받아 옴. 공개 사이트에는 매물 자료를 두지 않음 =====
+try{localStorage.removeItem('im-key')}catch(e){}
 const CATS=[['내 매물','#22b35e'],['거의 확실','#ff4d2e'],['의심','#ffb300'],['시장 매물','#2f8cff']];
-const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
-async function loadRows(){
-  if(!IKEY)return null;
-  const f=await (await fetch('idata.json',{cache:'no-store'})).json();
-  const key=await crypto.subtle.importKey('raw',new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(IKEY))).slice(0,16),'AES-GCM',false,['decrypt']);
-  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(f.iv)},key,b64u(f.ct));
-  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
-}
 const num=s=>+String(s||'').replace(/[^0-9.]/g,'')||0;
 const eok=s=>{const n=num(s);if(!n)return '';const e=Math.floor(n/10000),r=n%10000;return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString():'')};
 const kmOf=(a,b)=>{const R=6371,r=Math.PI/180,x=(b.y-a.y)*r,y=(b.x-a.x)*r,h=Math.sin(x/2)**2+Math.cos(a.y*r)*Math.cos(b.y*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-function askKey(map,K,LL,getMode,nb,bad){
-  $('lp').hidden=false;$('lTit').textContent='🔒 전체 매물 열기';
-  $('lBody').innerHTML=`<p style="margin:4px 0 10px">${bad?'<b style="color:#d33">비밀번호가 맞지 않아요.</b> ':''}전체 매물 비밀번호를 넣어 주세요. 이 기기에선 한 번만 넣으면 돼요.</p><div class="rng"><input id="kIn" type="password" autocomplete="current-password" style="flex:1;width:auto" placeholder="비밀번호"><button class="btn" id="kGo" style="background:#2f8cff;color:#fff">열기</button></div>`;
-  const go=()=>{const v=$('kIn').value.trim();if(!v)return;IKEY=v;try{localStorage.setItem('im-key',v)}catch(e){}$('lp').hidden=true;initAll(map,K,LL,getMode,nb)};
-  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{$(b.dataset.x).hidden=true});$('fBtn').onclick=$('lBtn').onclick=()=>{$('lp').hidden=false};
-  $('kGo').onclick=go;$('kIn').onkeydown=e=>{if(e.key==='Enter')go()};
-}
+let RECV=null;window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='IMJANG_DATA'&&Array.isArray(d.rows)&&e.source===window.opener)RECV(d)});
+function loadRows(){return new Promise(ok=>{
+  try{if(!window.opener||window.opener.closed)return ok(null)}catch(e){return ok(null)}
+  const tm=setTimeout(()=>ok(null),9000);RECV=d=>{clearTimeout(tm);ok(d)};
+  try{window.opener.postMessage('IMJANG_NEED_DATA','*')}catch(e){clearTimeout(tm);ok(null)}})}
 async function initAll(map,K,LL,getMode,nb){
-  let D;try{D=await loadRows()}catch(e){try{localStorage.removeItem('im-key')}catch(x){}IKEY='';askKey(map,K,LL,getMode,nb,true);return}
-  if(!D){askKey(map,K,LL,getMode,nb);return}
+  const D=await loadRows();
+  if(!D){say('전체 매물은 임장 퀘스트의 🗺 통합지도 버튼으로 열면 함께 보여요',5000);return}
   const R=D.rows.map((r,i)=>({i,y:r[0],x:r[1],c:r[2],a:r[3],gb:r[4],sale:r[5],dep:r[6],rent:r[7],fl:r[8],ld:r[9],nm:r[10],tel:r[11],memo:r[12],kind:r[13],acc:r[14],when:r[15],nw:(r[16]&&(Date.now()-Date.parse(r[16]+'T00:00:00+09:00'))/864e5<8)?1:0,nd:r[16]||'',gun:r[3].split(' ')[0]+(/구$/.test(r[3].split(' ')[1]||'')?' '+r[3].split(' ')[1]:'')}));
   const img=CATS.map(([,c])=>new K.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"><circle cx="9" cy="9" r="7" fill="${c}" stroke="#fff" stroke-width="2.2"/></svg>`),new K.Size(18,18),{offset:new K.Point(9,9)}));
   const pop=new K.CustomOverlay({yAnchor:1,zIndex:55});
