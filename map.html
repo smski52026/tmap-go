@@ -52,7 +52,9 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .nowc .r .go{background:#0064ff;color:#fff}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
 body.hasCard .legend{bottom:178px}
 [hidden]{display:none!important}
-.pin.nwk,.pin.nwk.nx,.pin.nwk.nx.now{width:24px;height:24px;border:2px solid #fff;background:conic-gradient(#ff3ea5 0 25%,#ffffff 0 50%,#ff3ea5 0 75%,#ffffff 0)!important;box-shadow:0 0 0 2px #ff3ea5,0 0 10px 2px rgba(255,62,165,.7);animation:rot 1.3s linear infinite}
+.pin.nwk,.pin.nwk.nx,.pin.nwk.nx.now{width:28px;height:28px;border-radius:50%;background:rgba(0,229,255,.18)!important;border:5px solid rgba(255,255,255,.25);border-top-color:#00e5ff;border-right-color:#00e5ff;box-shadow:0 0 10px 2px rgba(0,229,255,.55);animation:rot .9s linear infinite}
+.pin.nwk::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#00e5ff}
+.pin.nwk{position:relative}
 @keyframes rot{to{transform:rotate(360deg)}}
 .legend .chip{opacity:1}.legend .chip.off{opacity:.35}.legend .chip.info{cursor:default}
 #msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;background:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;max-width:90vw;text-align:center}
@@ -145,7 +147,7 @@ async function start(){
   window.IMREDRAW=()=>{drawPage('keep');window.IMCARD&&window.IMCARD()};
   // 아래 칩: 눌러서 종류별로 켜고 끄기
   // 아래 범례: 색이 뭔지 + 눌러서 그 색만 숨기기/보이기
-  const LG=[['n','🌀 이번 주 새','#ff3ea5',SALL.filter(x=>x.n).length],[1,'거의 확실','#ff4d2e'],[2,'의심','#ffb300'],[3,'시장 매물','#2f8cff'],[0,'내 매물·접수','#8b5cf6'],['d','다녀온 곳','#9aa6b6',(D.d||[]).length]]
+  const LG=[['n','🌀 이번 주 새','#00e5ff',SALL.filter(x=>x.n).length],[1,'거의 확실','#ff4d2e'],[2,'의심','#ffb300'],[3,'시장 매물','#2f8cff'],[0,'내 매물·접수','#8b5cf6'],['d','다녀온 곳','#9aa6b6',(D.d||[]).length]]
     .map(r=>r.length>3?r:r.concat([SALL.filter(x=>x.c===r[0]).length]));
   $('chips').innerHTML=LG.filter(r=>r[0]==='n'||r[3]).map(([k,l,c,n])=>`<button class="chip${k==='n'?' info':''}" data-k="${k}" style="--c:${c}"><i></i>${l} ${n.toLocaleString()}</button>`).join('');
   $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.classList.contains('info'))return;const k=b.dataset.k;const off=!b.classList.contains('off');b.classList.toggle('off',off);
