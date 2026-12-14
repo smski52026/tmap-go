@@ -50,7 +50,8 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .nowc .nb{display:inline-block;background:#00a8c6;color:#fff;font-size:13px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
 .nowc .a{font-size:22px;font-weight:800;margin:2px 0 2px;line-height:1.25;cursor:pointer}.nowc .i{font-size:15px;color:#46566b;min-height:20px}
 .nowc .r{display:flex;gap:8px;margin-top:10px}.nowc .r a,.nowc .r button{all:unset;cursor:pointer;flex:1;text-align:center;min-height:50px;line-height:50px;border-radius:12px;font-weight:800;font-size:18px}
-.nowc .r .ck{background:#1d4ea0;color:#fff;flex:1}
+.nowc .r.rs{gap:6px}.nowc .r .rk{background:var(--k);color:#fff;font-size:17px}
+.nowc .hint{font-size:12px;color:#5b6878;margin-top:6px;text-align:center}
 .nowc .r .go{background:#0064ff;color:#fff}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
 body.hasCard .legend{bottom:240px}
 [hidden]{display:none!important}
@@ -183,15 +184,17 @@ async function start(){
     const info=[['내 매물','거의 확실','의심','시장 매물'][x.c]||'',x.i||''].filter(Boolean).join(' · ');
     c.innerHTML=`<div class="t">${ci===0?'🚩 지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}<span class="sp"></span>${dk!=null?`<span style="color:#1d4ea0">${ME?'내 위치에서 ':''}${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
       <div class="a" id="ncA">${esc(x.a)}</div><div class="i">${x.n?'<span class="nb">이번 주 새</span>':''}${esc(info)}</div>
-      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a>${x.t?`<a class="call" href="tel:${esc(x.t.replace(/[^0-9]/g,''))}">📞 전화</a>`:''}<button class="nx2" id="ncN">다음 ›</button></div><div class="r"><button class="ck" id="ncC">✅ 이 곳 체크하러 가기</button></div>`;
+      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a>${x.t?`<a class="call" href="tel:${esc(x.t.replace(/[^0-9]/g,''))}">📞 전화</a>`:''}<button class="nx2" id="ncN">다음 ›</button></div><div class="r rs"><button class="rk" data-r="공실" style="--k:#178a5c">공실</button><button class="rk" data-r="사용중" style="--k:#d64545">사용중</button><button class="rk" data-r="접수" style="--k:#7a5cc7">접수</button><button class="rk" data-r="" style="--k:#46566b">그 외 ›</button></div><div class="hint">누르면 임장 퀘스트로 넘어가 이 곳에 바로 체크돼요</div>`;
     c.hidden=false;document.body.classList.add('hasCard');
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
     // 체크는 임장 퀘스트에서: 연 창이 있으면 그 창에 주소를 보내고, 없으면(휴대폰 등) 주소를 복사해 임장 퀘스트를 엶
-    $('ncC').onclick=async()=>{let sent=false;try{if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'IMJANG_GOTO',a:x.a},'*');sent=true}}catch(e){}
-      try{await navigator.clipboard.writeText('IMJANGGO '+x.a)}catch(e){}
-      if(sent){say('임장 퀘스트에서 이 곳을 열었어요. 그 탭으로 가서 체크하세요',3000);try{window.opener.focus()}catch(e){}}
-      else location.href='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz'};
+    // 결과는 임장 퀘스트에 저장: 연 창이 있으면 그 창으로 보내고, 없으면(휴대폰) 복사한 뒤 임장 퀘스트를 엶
+    c.querySelectorAll('.rk').forEach(b=>b.onclick=async()=>{const r=b.dataset.r;let sent=false;
+      try{if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'IMJANG_GOTO',a:x.a,r},'*');sent=true}}catch(e){}
+      try{await navigator.clipboard.writeText('IMJANGGO '+(r||'열기')+'|'+x.a+'|'+Date.now())}catch(e){}
+      if(sent){say((r?'‘'+r+'’ 체크를 ':'이 곳을 ')+'임장 퀘스트로 보냈어요. 그 탭에서 확인하세요',3000);try{window.opener.focus()}catch(e){}}
+      else location.href='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz'});
     $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
   window.IMCARD=updCard;updCard();
