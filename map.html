@@ -188,6 +188,7 @@ async function start(){
     $('gunRow').innerHTML=`<button class="rg on" data-tog="1">${esc(REG)} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
     $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button class="rg sm${REG===g?' on':''}" data-g="${esc(g)}">${esc(g)} ${cnt(g)}</button>`).join(''):'';
     $('gunList').hidden=!GOPEN;$('regs').hidden=!GUNS.length};
+  window.IMREORDER=()=>{if(ME&&!EMD.trim()){let b=null,bd=1e18;for(const x of SALL0){const d=(x.y-ME.y)**2+((x.x-ME.x)*.8)**2;if(d<bd){bd=d;b=x}}if(b&&b.g&&b.g!==REG&&bd<0.00135**2){REG=b.g;mkRegs()}/* 150m 안에 서 있을 때만 그 지역으로 바꿈 */}pick();mkChips();drawPage(false);window.IMCARD&&window.IMCARD()};
   const apply=fit=>{pick();mkRegs();mkChips();drawPage(fit);window.IMCARD&&window.IMCARD();pop.setMap(null);$('cap').textContent=REG+(EMD?' '+EMD:'')+` · 갈 곳 ${SALL.length.toLocaleString()}곳`};
   $('regs').onclick=e=>{const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}GOPEN=false;if(b.dataset.g!=null){REG=b.dataset.g}apply(true)};
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
@@ -211,7 +212,7 @@ async function start(){
     $('ncC').onclick=()=>{const k=c.querySelector('.rk[data-r=""]');if(k)k.click()};$('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
     $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
-  window.IMCARD=updCard;updCard();
+  window.IMCARD=updCard;window.IMNOW=()=>SALL[ci]||null;updCard();
   let mv=null;try{mv=JSON.parse(sessionStorage.getItem('mv')||'null');sessionStorage.removeItem('mv')}catch(e){}
   if(mv){map.setLevel(mv.lv);map.setCenter(LL(mv.la,mv.lo));say('새 결과로 바꿨어요',1800)}else if(nb)map.setBounds(bounds,60,60,60,60);
   if(GUNS.length)apply(!mv);
@@ -229,9 +230,12 @@ async function start(){
   const track=()=>{if(!navigator.geolocation){say('이 기기는 위치를 못 잡아요',2500);return}
     navigator.geolocation.watchPosition(p=>{const ll=LL(p.coords.latitude,p.coords.longitude);ME={y:p.coords.latitude,x:p.coords.longitude};if(!track.t||Date.now()-track.t>15000){track.t=Date.now();window.IMCARD&&window.IMCARD()}
       if(!me){const el=document.createElement('div');el.className='me';me=new K.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:60,map})}else me.setPosition(ll);
-      if(first){first=false;map.setLevel(Math.min(map.getLevel(),4));map.panTo(ll)}},
+      if(first||!track.done){first=false;track.done=1;reMe()}},
       e=>{if(first){first=false;say(e.code===1?'위치 권한을 허용해 주세요':'위치를 못 잡았어요',2800)}},{enableHighAccuracy:true,maximumAge:5000})};
-  $('meBtn').onclick=()=>{if(me){map.setLevel(Math.min(map.getLevel(),4));map.panTo(me.getPosition())}else{first=true;track()}};
+  /* 12/15: 내 위치를 잡으면 거기서 가까운 순으로 다시 짜고, 나와 '지금 갈 곳'이 한 화면에 들어오게 넓힘 */
+  const fitMe=()=>{if(!ME||!window.IMNOW)return;const x=window.IMNOW();if(!x)return;const b=new K.LatLngBounds();b.extend(LL(ME.y,ME.x));b.extend(LL(x.y,x.x));const c=$('nowc');map.setBounds(b,90,50,(c&&!c.hidden?c.offsetHeight:0)+90,50)};
+  const reMe=()=>{window.IMREORDER&&window.IMREORDER();fitMe()};
+  $('meBtn').onclick=()=>{if(me&&ME){reMe();say('내 위치에서 가까운 순으로 다시 짰어요',2200)}else{first=true;track()}};
   track();
 
   // 거리·면적 재기
