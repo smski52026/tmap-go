@@ -116,7 +116,7 @@ async function start(){
   const GR={};const addPin=(x,text,color,cls,z,label,cat)=>{
     const pos=LL(x.y,x.x),el=document.createElement('div');el.className='pin'+(cls?' '+cls:'');el.style.background=color;el.style.setProperty('--c',color);el.textContent=text;
     el.onclick=e=>{e.stopPropagation();if(mode)return;openPop(x,label,pos)};
-    const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:z,map});(GR[cat]=GR[cat]||[]).push(ov);bounds.extend(pos);nb++;
+    const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:z,map});(GR[cat]=GR[cat]||[]).push(ov);if(cat!=='다녀온곳'){bounds.extend(pos);nb++}
   };
   // 체크한 곳 (작게)
   for(const x of D.d||[]){const st=COL[x.st]?x.st:'공실';addPin(x,'',COL[st],'fin',st==='공실'?12:st==='사용중'?11:st==='거래완료'?10:5,'✓ '+st,'다녀온곳')}
@@ -126,7 +126,7 @@ async function start(){
     const el=document.createElement('div');el.className='pin st';el.style.background='#ef6a1c';el.title='출발';
     new K.CustomOverlay({position:p,content:el,xAnchor:.5,yAnchor:.5,zIndex:40,map})}
   // 갈 곳: 30곳씩 점으로 (거의 확실은 반짝), 동선 선은 다음 3곳만
-  const SALL=D.s||[],PG=30,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
+  const SALL=D.s||[],PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
   {
     GR.갈곳L=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
@@ -172,7 +172,7 @@ async function start(){
     location.replace('map.html?v='+Date.now()+h)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('focus',pull);
   const km=line.length>1?(new K.Polyline({path:line}).getLength()/1000):0;
-  $('cap').textContent=(D.t||'임장 동선')+(SALL.length?` · 갈 곳 ${SALL.length.toLocaleString()}곳 (다음 ${S.length}곳 동선)`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
+  $('cap').textContent=(D.t||'임장 동선')+(SALL.length?` · 갈 곳 ${SALL.length.toLocaleString()}곳`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
   K.event.addListener(map,'click',()=>{if(!mode)pop.setMap(null)});
 
   // 내 위치
