@@ -55,7 +55,10 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .nowc .r .go{background:#0064ff;color:#fff}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
 body.hasCard .legend{bottom:240px}
 [hidden]{display:none!important}
-.cap{visibility:hidden}.regs .rg{white-space:nowrap}#gunList{flex-wrap:wrap}.srch{display:flex;gap:6px;max-width:330px}.srch input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #f07020;background:rgba(14,22,34,.9);color:#fff}.srch input::placeholder{color:#b8c2cf}.srch button{flex:none;width:46px;border-radius:12px;border:0;background:rgba(14,22,34,.9);color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}.qn{white-space:nowrap;align-self:center;background:rgba(14,22,34,.9);color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px}.regs{position:absolute;z-index:11;left:10px;right:150px;top:10px;display:flex;flex-direction:column;gap:6px}
+.cap{visibility:hidden}.regs .rg{white-space:nowrap}.regs{right:10px!important}.bar{display:none!important}
+#row1{align-items:center;gap:8px;overflow:visible}#gunRow{display:flex;gap:6px;align-items:center}#row1 #meBtn{pointer-events:auto;padding:12px 14px;font-size:15px}
+.srch{max-width:none!important;align-items:stretch}.srch .tools{position:static!important;display:flex!important;flex-direction:row!important;gap:6px;margin:0!important;top:auto!important;right:auto!important}.srch .tools .btn{padding:10px 10px;font-size:14px}
+.legend{flex-wrap:nowrap!important;max-width:calc(100% - 20px)!important}.legend .chip{white-space:nowrap}#gunList{flex-wrap:wrap}.srch{display:flex;gap:6px;max-width:330px}.srch input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #f07020;background:rgba(14,22,34,.9);color:#fff}.srch input::placeholder{color:#b8c2cf}.srch button{flex:none;width:46px;border-radius:12px;border:0;background:rgba(14,22,34,.9);color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}.qn{white-space:nowrap;align-self:center;background:rgba(14,22,34,.9);color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px}.regs{position:absolute;z-index:11;left:10px;right:150px;top:10px;display:flex;flex-direction:column;gap:6px}
 .rrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rrow::-webkit-scrollbar{display:none}
 .rg.sm{font-size:14px;padding:6px 10px;flex:none;white-space:nowrap}
 .rg{all:unset;cursor:pointer;background:rgba(14,22,34,.9);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:9px 14px;font-size:16px;font-weight:800}
@@ -173,10 +176,12 @@ async function start(){
   const qOk=x=>{const q=EMD.replace(/\s+/g,' ').trim();if(!q)return true;const a=(x.a||'').replace(/\s+/g,'');return q.split(' ').every(w=>a.includes(w))};
   const pick=()=>{const arr=SALL0.filter(x=>x.g===REG&&qOk(x));SALL=near0(arr.filter(x=>x.n)).concat(near0(arr.filter(x=>!x.n),arr.filter(x=>x.n).slice(-1)[0]));ci=0};
   const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
-    if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="gunRow"></div><div class="rrow" id="gunList"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소로 찾기 (예: 금왕 유촌)" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
+    if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="row1"><span id="gunRow"></span></div><div class="rrow" id="gunList"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소 찾기" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
+      /* 12/14 대표님 배치: 내 위치는 지역 버튼 옆, 거리·면적은 검색칸 옆 */
+      $('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('regs').querySelector('.srch').appendChild(tl);
       let tm=null;$('qIn').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{EMD=$('qIn').value;apply(true)},350)});
       $('qX').onclick=()=>{$('qIn').value='';EMD='';apply(true)}}
-    $('gunRow').innerHTML=`<button class="rg on" data-tog="1">${esc(REG)} ${cnt(REG)} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
+    $('gunRow').innerHTML=`<button class="rg on" data-tog="1">${esc(REG)} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
     $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button class="rg sm${REG===g?' on':''}" data-g="${esc(g)}">${esc(g)} ${cnt(g)}</button>`).join(''):'';
     $('gunList').hidden=!GOPEN;$('regs').hidden=!GUNS.length};
   const apply=fit=>{pick();mkRegs();mkChips();drawPage(fit);window.IMCARD&&window.IMCARD();pop.setMap(null);$('cap').textContent=REG+(EMD?' '+EMD:'')+` · 갈 곳 ${SALL.length.toLocaleString()}곳`};
@@ -189,7 +194,7 @@ async function start(){
     c.innerHTML=`<div class="t">${ci===0?'🚩 지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}<span class="sp"></span>${dk!=null?`<span style="color:#1d4ea0">${ME?'내 위치에서 ':''}${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
       <div class="a" id="ncA">${esc(x.a)}</div><div class="i">${x.n?'<span class="nb">이번 주 새</span>':''}${esc(info)}</div>
       <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a>${x.t?`<a class="call" href="tel:${esc(x.t.replace(/[^0-9]/g,''))}">📞 전화</a>`:''}<button class="nx2" id="ncN">다음 ›</button></div><div class="r rs"><button class="rk" data-r="공실" style="--k:#178a5c">공실</button><button class="rk" data-r="사용중" style="--k:#d64545">사용중</button><button class="rk" data-r="접수" style="--k:#7a5cc7">접수</button><button class="rk" data-r="" style="--k:#46566b">그 외 ›</button></div><div class="hint">누르면 임장 퀘스트로 넘어가 이 곳에 바로 체크돼요</div>`;
-    c.hidden=false;document.body.classList.add('hasCard');
+    c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend');if(lg)requestAnimationFrame(()=>{lg.style.bottom=(c.offsetHeight+28)+'px'})}
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
     // 체크는 임장 퀘스트에서: 연 창이 있으면 그 창에 주소를 보내고, 없으면(휴대폰 등) 주소를 복사해 임장 퀘스트를 엶
