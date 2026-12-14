@@ -49,13 +49,15 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .nowc[hidden]{display:none}.nowc .t{font-size:13px;font-weight:800;color:#ef6a1c;display:flex;gap:8px;align-items:center}.nowc .t .sp{flex:1}
 .nowc .a{font-size:22px;font-weight:800;margin:2px 0 2px;line-height:1.25;cursor:pointer}.nowc .i{font-size:15px;color:#46566b;min-height:20px}
 .nowc .r{display:flex;gap:8px;margin-top:10px}.nowc .r a,.nowc .r button{all:unset;cursor:pointer;flex:1;text-align:center;min-height:50px;line-height:50px;border-radius:12px;font-weight:800;font-size:18px}
-.nowc .go{background:#0064ff;color:#fff}.nowc .call{background:#178a5c;color:#fff}.nowc .nx2{background:#eef2f6;color:#14202e;flex:.7!important}.nowc .pv{background:#eef2f6;color:#14202e;flex:.35!important}
+.nowc .r .go{background:#0064ff;color:#fff}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
 body.hasCard .legend{bottom:178px}
+[hidden]{display:none!important}
+.legend .chip{opacity:1}.legend .chip.off{opacity:.35}.legend .chip.info{cursor:default}
 #msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;background:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;max-width:90vw;text-align:center}
 </style></head><body>
 <div id="map"></div>
-<div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="typeBtn">일반지도</button><button class="btn" id="cadBtn">지적도</button><button class="btn" id="meBtn">📍 내 위치</button></div>
-<div class="tools"><button class="btn" id="pgBtn" hidden></button><button class="btn" id="fBtn">🔍 필터</button><button class="btn" id="lBtn">📋 가까운 순</button><button class="btn" data-m="dist">📏 거리</button><button class="btn" data-m="area">⬛ 면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
+<div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="meBtn">📍 내 위치</button></div>
+<div class="tools"><button class="btn" data-m="dist">📏 거리</button><button class="btn" data-m="area">⬛ 면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
 <div class="legend" id="chips"></div>
 <div id="msg" hidden></div>
 <div class="nowc" id="nowc" hidden></div>
@@ -100,8 +102,7 @@ async function start(){
   const D=await readHash(),K=kakao.maps,LL=(y,x)=>new K.LatLng(y,x);
   const map=new K.Map($('map'),{center:LL(36.93,127.6),level:9,mapTypeId:K.MapTypeId.HYBRID});
   map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
-  let cad=false;$('cadBtn').onclick=()=>{cad=!cad;cad?map.addOverlayMapTypeId(K.MapTypeId.USE_DISTRICT):map.removeOverlayMapTypeId(K.MapTypeId.USE_DISTRICT);$('cadBtn').classList.toggle('on',cad)};
-  let sat=true;$('typeBtn').onclick=()=>{sat=!sat;map.setMapTypeId(sat?K.MapTypeId.HYBRID:K.MapTypeId.ROADMAP);$('typeBtn').textContent=sat?'일반지도':'위성지도'};
+  // 위성지도 고정 (일반지도·지적도 버튼 없앰)
   const bounds=new K.LatLngBounds();let nb=0;
   // 말풍선
   const pop=new K.CustomOverlay({yAnchor:1,zIndex:50});
@@ -126,41 +127,39 @@ async function start(){
     const el=document.createElement('div');el.className='pin st';el.style.background='#ef6a1c';el.title='출발';
     new K.CustomOverlay({position:p,content:el,xAnchor:.5,yAnchor:.5,zIndex:40,map})}
   // 갈 곳: 30곳씩 점으로 (거의 확실은 반짝), 동선 선은 다음 3곳만
-  const SALL=D.s||[],PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
+  const HID=new Set();let ci=0;const SALL=D.s||[],PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
   {
     GR.갈곳L=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
   const pages=Math.max(1,Math.ceil(SALL.length/PG));
   const drawPage=(fit)=>{gOv.forEach(o=>o.setMap(null));gOv=[];const ch=$('chips').querySelector('[data-k="갈곳"]'),vis=!ch||ch.classList.contains('on');const bb=new K.LatLngBounds();
     SALL.slice(pg*PG,pg*PG+PG).forEach((x,j)=>{const i=pg*PG+j,pos=LL(x.y,x.x),el=document.createElement('div'),c=CATC(x);
-      const rr=window.IMROW&&window.IMROW.get(x.a),nw=rr&&rr.nw;
+      const nw=!!x.n;
       el.className='pin gd'+(nw?' spark':'')+(i<1?' nx':'')+(i===0?' now':'');el.style.background=nw?'#ff2d2d':c;el.style.setProperty('--c',c);el.title='갈 곳 '+(i+1);
-      el.onclick=e=>{e.stopPropagation();if(mode)return;const r=window.IMROW&&window.IMROW.get(x.a);r?window.IMSHOW(r,'갈 곳 '+(i+1)+'번째'):openPop(x,'갈 곳 '+(i+1),pos)};
-      gOv.push(new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:i<3?30-i:20,map:vis?map:null}));bb.extend(pos);if(fit===false){bounds.extend(pos);nb++}});
+      el.onclick=e=>{e.stopPropagation();if(mode)return;ci=i;window.IMCARD&&window.IMCARD();openPop(x,'갈 곳 '+(i+1),pos)};
+      const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:nw?28:i<1?30:20,map:(vis&&!HID.has(x.c))?map:null});ov.c=x.c;gOv.push(ov);bb.extend(pos);if(fit===false){bounds.extend(pos);nb++}});
     GR.갈곳=(GR.갈곳L||[]).concat(gOv);
-    $('pgBtn').hidden=SALL.length<=PG;$('pgBtn').textContent=`갈 곳 ${pg*PG+1}–${Math.min(SALL.length,pg*PG+PG)} / ${SALL.length.toLocaleString()} ›`;
     if(fit===true&&gOv.length)map.setBounds(bb,60,60,60,60)};
   window.IMREDRAW=()=>{drawPage('keep');window.IMCARD&&window.IMCARD()};
-  $('pgBtn').onclick=()=>{pg=(pg+1)%pages;drawPage(true);pop.setMap(null)};
   // 아래 칩: 눌러서 종류별로 켜고 끄기
-  // 아래 체크: 갈 곳(남은 곳 전체 수) · 다녀온 곳 + 매물 종류 4개 (initAll에서 붙임)
-  const CH=[['갈곳','갈 곳','#ef6a1c',SALL.length],['다녀온곳','다녀온 곳','#9aa6b6',(D.d||[]).length]];
-  $('chips').innerHTML=CH.filter(c=>c[3]).map(([k,l,c,n])=>`<button class="chip on" data-k="${k}" style="--c:${c}"><i></i>${l} ${n.toLocaleString()}</button>`).join('');
-  $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.c!=null){window.IMCAT&&window.IMCAT(+b.dataset.c);return}const on=!b.classList.contains('on');b.classList.toggle('on',on);(GR[b.dataset.k]||[]).forEach(o=>o.setMap(on?map:null));pop.setMap(null)};
+  // 아래 범례: 색이 뭔지 + 눌러서 그 색만 숨기기/보이기
+  const LG=[['n','💓 이번 주 새','#ff2d2d',SALL.filter(x=>x.n).length],[1,'거의 확실','#ff4d2e'],[2,'의심','#ffb300'],[3,'시장 매물','#2f8cff'],[0,'내 매물·접수','#8b5cf6'],['d','다녀온 곳','#9aa6b6',(D.d||[]).length]]
+    .map(r=>r.length>3?r:r.concat([SALL.filter(x=>x.c===r[0]).length]));
+  $('chips').innerHTML=LG.filter(r=>r[0]==='n'||r[3]).map(([k,l,c,n])=>`<button class="chip${k==='n'?' info':''}" data-k="${k}" style="--c:${c}"><i></i>${l} ${n.toLocaleString()}</button>`).join('');
+  $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.classList.contains('info'))return;const k=b.dataset.k;const off=!b.classList.contains('off');b.classList.toggle('off',off);
+    if(k==='d'){(GR.다녀온곳||[]).forEach(o=>o.setMap(off?null:map))}else{const c=+k;off?HID.add(c):HID.delete(c);gOv.forEach(o=>{if(o.c===c)o.setMap(off?null:map)})}pop.setMap(null)};
   drawPage(false);
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
-  let ci=0;
   const updCard=()=>{const c=$('nowc');if(!SALL.length){c.hidden=true;document.body.classList.remove('hasCard');return}
-    const x=SALL[ci],r=window.IMROW&&window.IMROW.get(x.a),q=encodeURIComponent(x.a);
+    const x=SALL[ci],q=encodeURIComponent(x.a);
     const from=ME||D.st,dk=from?kmOf(from,x):null;
-    const price=r?[r.sale&&'매매 '+eok(r.sale),(r.dep||r.rent)&&'월세 '+(eok(r.dep)||'0')+'/'+num(r.rent).toLocaleString()].filter(Boolean).join(' · '):'';
-    const info=r?[r.nw?'💓 이번 주 새':'',CATS[r.c][0],r.fl?'건물 '+r.fl:'',price].filter(Boolean).join(' · '):'';
+    const info=[x.n?'💓 이번 주 새':'',['내 매물','거의 확실','의심','시장 매물'][x.c]||'',x.i||''].filter(Boolean).join(' · ');
     c.innerHTML=`<div class="t">${ci===0?'🚩 지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}<span class="sp"></span>${dk!=null?`<span style="color:#1d4ea0">${ME?'내 위치에서 ':''}${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
       <div class="a" id="ncA">${esc(x.a)}</div><div class="i">${esc(info)}</div>
-      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a>${r&&r.tel?`<a class="call" href="tel:${esc(r.tel.replace(/[^0-9]/g,''))}">📞 전화</a>`:''}<button class="nx2" id="ncN">다음 ›</button></div>`;
+      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a>${x.t?`<a class="call" href="tel:${esc(x.t.replace(/[^0-9]/g,''))}">📞 전화</a>`:''}<button class="nx2" id="ncN">다음 ›</button></div>`;
     c.hidden=false;document.body.classList.add('hasCard');
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));
-    $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x));r?window.IMSHOW(r):openPop(x,'갈 곳 '+(ci+1),LL(x.y,x.x))};
+    $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
     $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
   window.IMCARD=updCard;updCard();
@@ -184,7 +183,6 @@ async function start(){
       e=>{if(first){first=false;say(e.code===1?'위치 권한을 허용해 주세요':'위치를 못 잡았어요',2800)}},{enableHighAccuracy:true,maximumAge:5000})};
   $('meBtn').onclick=()=>{if(me){map.setLevel(Math.min(map.getLevel(),4));map.panTo(me.getPosition())}else{first=true;track()}};
   track();
-  initAll(map,K,LL,()=>mode,nb);
 
   // 거리·면적 재기
   let mode='',path=[],shape=null,lab=null,shapes=[];
