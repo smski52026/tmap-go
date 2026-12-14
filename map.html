@@ -13,7 +13,10 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .tools{position:absolute;z-index:10;right:10px;top:58px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .pin{width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:800 12px/23px system-ui;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.6);cursor:pointer}
 .pin.big{width:34px;height:34px;line-height:29px;font-size:14px;box-shadow:0 0 0 4px rgba(239,106,28,.45),0 1px 6px rgba(0,0,0,.6)}
-.pin.fin{width:26px;height:26px;font-size:12px;line-height:21px;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 0 10px 3px var(--c)}
+.pin.fin{background:#1b2430!important;border-color:var(--c);width:16px;height:16px;border-width:3px;font-size:0;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 8px 2px var(--c)}
+.pin.nx{width:22px;height:22px;font-size:0;border:4px solid #ef6a1c;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.6)}.pin.nx.now{width:28px;height:28px;border-width:5px;animation:pl 1.4s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 2px #fff,0 0 0 0 rgba(239,106,28,.7)}100%{box-shadow:0 0 0 2px #fff,0 0 0 16px rgba(239,106,28,0)}}
+.pin.st{width:16px;height:16px;border-radius:4px;transform:rotate(45deg);font-size:0}
 .me{width:18px;height:18px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 7px rgba(47,140,255,.3)}
 .pop{position:relative;background:#fff;color:#14202e;border-radius:12px;padding:10px 12px;min-width:220px;max-width:280px;box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:13px;line-height:1.45;margin-bottom:22px}
 .pop b{font-size:15px;display:block;padding-right:22px}.pop .x{all:unset;cursor:pointer;position:absolute;right:8px;top:6px;font-size:18px;color:#5b6878}
@@ -78,7 +81,7 @@ sc.onerror=fallback;
 sc.onload=()=>{if(!window.kakao||!kakao.maps){fallback();return}kakao.maps.load(()=>{if(loaded)return;loaded=true;clearTimeout(tm);start()})};
 document.head.appendChild(sc);
 
-let ME=null;
+let ME=null;const CATC=x=>x.c!=null&&window.CATS?CATS[x.c][1]:'#ffffff';
 async function start(){
   const D=await readHash(),K=kakao.maps,LL=(y,x)=>new K.LatLng(y,x);
   const map=new K.Map($('map'),{center:LL(36.93,127.6),level:9,mapTypeId:K.MapTypeId.HYBRID});
@@ -102,20 +105,20 @@ async function start(){
     const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:z,map});(GR[cat]=GR[cat]||[]).push(ov);bounds.extend(pos);nb++;
   };
   // 체크한 곳 (작게)
-  for(const x of D.d||[]){const st=COL[x.st]?x.st:'공실';addPin(x,MARK[st],COL[st],'fin',st==='공실'?12:st==='사용중'?11:st==='거래완료'?10:5,'✓',st)}
+  for(const x of D.d||[]){const st=COL[x.st]?x.st:'공실';addPin(x,'',COL[st],'fin',st==='공실'?12:st==='사용중'?11:st==='거래완료'?10:5,'✓',st)}
   // 동선 선: 출발점 → 남은 곳 전체
   const line=[];
   if(D.st){const p=LL(D.st.y,D.st.x);line.push(p);bounds.extend(p);nb++;
-    const el=document.createElement('div');el.className='pin';el.style.cssText='background:#ef6a1c;border-radius:7px';el.textContent='출';
+    const el=document.createElement('div');el.className='pin st';el.style.background='#ef6a1c';el.title='출발';
     new K.CustomOverlay({position:p,content:el,xAnchor:.5,yAnchor:.5,zIndex:40,map})}
   // 남은 곳이 많으면 선이 엉키니, 번호·선은 다음 15곳만 (나머지는 전체 매물 점으로 보임)
-  const SALL=D.s||[],S=SALL.slice(0,15);S.forEach(x=>line.push(LL(x.y,x.x)));
+  const SALL=D.s||[],S=SALL.slice(0,3);S.forEach(x=>line.push(LL(x.y,x.x)));
   if(line.length>1){
     GR.갈곳=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
-  S.forEach((x,i)=>{const n=(D.from||1)+i;addPin(x,n,i===0?'#ef6a1c':'#1d4ea0',i===0?'big':'',i===0?30:20-Math.min(i,15),n,'갈곳')});
+  S.forEach((x,i)=>{const n=(D.from||1)+i;addPin(x,'',CATC(x),i===0?'nx now':'nx',30-i,'다음 '+(i+1),'갈곳')});
   // 아래 칩: 눌러서 종류별로 켜고 끄기
-  const CH=[['갈곳','갈 곳','#1d4ea0']].concat(Object.keys(COL).map(k=>[k,k,COL[k]]));
+  const CH=[['갈곳','다음 갈 곳','#ef6a1c']].concat(Object.keys(COL).map(k=>[k,k,COL[k]]));
   const cnt=k=>k==='갈곳'?S.length:(D.d||[]).filter(x=>(COL[x.st]?x.st:'공실')===k).length;
   $('chips').innerHTML=CH.filter(c=>cnt(c[0])).map(([k,l,c])=>`<button class="chip on" data-k="${k}" style="--c:${c}"><i></i>${l} ${cnt(k)}</button>`).join('');
   $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=!b.classList.contains('on');b.classList.toggle('on',on);(GR[b.dataset.k]||[]).forEach(o=>o.setMap(on?map:null));pop.setMap(null)};
@@ -127,7 +130,7 @@ async function start(){
     location.replace('map.html?v='+Date.now()+h)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('focus',pull);
   const km=line.length>1?(new K.Polyline({path:line}).getLength()/1000):0;
-  $('cap').textContent=(D.t||'임장 동선')+(SALL.length?` · 갈 곳 ${SALL.length.toLocaleString()}곳 중 다음 ${S.length}곳`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
+  $('cap').textContent=(D.t||'임장 동선')+(SALL.length?` · 남은 ${SALL.length.toLocaleString()}곳 · 다음 ${S.length}곳 동선`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
   K.event.addListener(map,'click',()=>{if(!mode)pop.setMap(null)});
 
   // 내 위치
