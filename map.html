@@ -108,7 +108,8 @@ async function start(){
   if(D.st){const p=LL(D.st.y,D.st.x);line.push(p);bounds.extend(p);nb++;
     const el=document.createElement('div');el.className='pin';el.style.cssText='background:#ef6a1c;border-radius:7px';el.textContent='출';
     new K.CustomOverlay({position:p,content:el,xAnchor:.5,yAnchor:.5,zIndex:40,map})}
-  const S=D.s||[];S.forEach(x=>line.push(LL(x.y,x.x)));
+  // 남은 곳이 많으면 선이 엉키니, 번호·선은 다음 15곳만 (나머지는 전체 매물 점으로 보임)
+  const SALL=D.s||[],S=SALL.slice(0,15);S.forEach(x=>line.push(LL(x.y,x.x)));
   if(line.length>1){
     GR.갈곳=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
@@ -126,7 +127,7 @@ async function start(){
     location.replace('map.html?v='+Date.now()+h)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('focus',pull);
   const km=line.length>1?(new K.Polyline({path:line}).getLength()/1000):0;
-  $('cap').textContent=(D.t||'임장 동선')+(S.length?` · 갈 곳 ${S.length}곳`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
+  $('cap').textContent=(D.t||'임장 동선')+(SALL.length?` · 갈 곳 ${SALL.length.toLocaleString()}곳 중 다음 ${S.length}곳`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
   K.event.addListener(map,'click',()=>{if(!mode)pop.setMap(null)});
 
   // 내 위치
