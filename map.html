@@ -145,7 +145,7 @@ async function start(){
   const line=[];
   if(D.st){const p=LL(D.st.y,D.st.x);line.push(p);bounds.extend(p);nb++;
     const el=document.createElement('div');el.className='pin st';el.style.background='#ef6a1c';el.title='출발';
-    new K.CustomOverlay({position:p,content:el,xAnchor:.5,yAnchor:.5,zIndex:40,map})}
+    /* 12/15 대표님: 출발점 마름모는 안 그림 (거리·선 계산에만 씀) */}
   // 갈 곳: 30곳씩 점으로 (거의 확실은 반짝), 동선 선은 다음 3곳만
   const HID=new Set();let ci=0;const SALL0=D.s||[];let SALL=SALL0.filter(x=>!x.e);const PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
   {
