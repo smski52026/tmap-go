@@ -73,7 +73,7 @@ const KAKAO_KEY='f066c2f237a991563baeb0beaeb49a91';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(t,ms)=>{const m=$('msg');m.textContent=t;m.hidden=!t;clearTimeout(say.h);if(t&&ms)say.h=setTimeout(()=>m.hidden=true,ms)};
-const COL={공실:'#1fc46e',사용중:'#ff4d4d',거래완료:'#ffb300',못봄:'#9aa6b6',패스:'#6b7686',기존매물:'#2ab3e6',접수:'#a07cff'};
+const COL={공실:'#1fc46e',사용중:'#ff4d4d',거래완료:'#ffb300',못봄:'#9aa6b6',패스:'#6b7686',기존매물:'#8b5cf6',접수:'#8b5cf6'};
 const MARK={공실:'공',사용중:'사',거래완료:'거',못봄:'못',패스:'패',기존매물:'기',접수:'접'};
 
 // 주소 뒤 #z=… (압축) 또는 #{…} (예전 방식) 읽기
@@ -95,7 +95,7 @@ sc.onerror=fallback;
 sc.onload=()=>{if(!window.kakao||!kakao.maps){fallback();return}kakao.maps.load(()=>{if(loaded)return;loaded=true;clearTimeout(tm);start()})};
 document.head.appendChild(sc);
 
-let ME=null;const GC=['#22b35e','#ff4d2e','#ffb300','#2f8cff'],CATC=x=>x.c!=null?GC[x.c]:'#ffffff';
+let ME=null;const GC=['#8b5cf6','#ff4d2e','#ffb300','#2f8cff'],CATC=x=>x.c!=null?GC[x.c]:'#ffffff';
 async function start(){
   const D=await readHash(),K=kakao.maps,LL=(y,x)=>new K.LatLng(y,x);
   const map=new K.Map($('map'),{center:LL(36.93,127.6),level:9,mapTypeId:K.MapTypeId.HYBRID});
@@ -126,15 +126,15 @@ async function start(){
     const el=document.createElement('div');el.className='pin st';el.style.background='#ef6a1c';el.title='출발';
     new K.CustomOverlay({position:p,content:el,xAnchor:.5,yAnchor:.5,zIndex:40,map})}
   // 갈 곳: 30곳씩 점으로 (거의 확실은 반짝), 동선 선은 다음 3곳만
-  const SALL=D.s||[],PG=30,S=SALL.slice(0,3);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
-  if(line.length>1){
+  const SALL=D.s||[],PG=30,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
+  {
     GR.갈곳L=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
   const pages=Math.max(1,Math.ceil(SALL.length/PG));
   const drawPage=(fit)=>{gOv.forEach(o=>o.setMap(null));gOv=[];const ch=$('chips').querySelector('[data-k="갈곳"]'),vis=!ch||ch.classList.contains('on');const bb=new K.LatLngBounds();
     SALL.slice(pg*PG,pg*PG+PG).forEach((x,j)=>{const i=pg*PG+j,pos=LL(x.y,x.x),el=document.createElement('div'),c=CATC(x);
       const rr=window.IMROW&&window.IMROW.get(x.a),nw=rr&&rr.nw;
-      el.className='pin gd'+(nw?' spark':'')+(i<3?' nx':'')+(i===0?' now':'');el.style.background=nw?'#ff2d2d':c;el.style.setProperty('--c',c);el.title='갈 곳 '+(i+1);
+      el.className='pin gd'+(nw?' spark':'')+(i<1?' nx':'')+(i===0?' now':'');el.style.background=nw?'#ff2d2d':c;el.style.setProperty('--c',c);el.title='갈 곳 '+(i+1);
       el.onclick=e=>{e.stopPropagation();if(mode)return;const r=window.IMROW&&window.IMROW.get(x.a);r?window.IMSHOW(r,'갈 곳 '+(i+1)+'번째'):openPop(x,'갈 곳 '+(i+1),pos)};
       gOv.push(new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:i<3?30-i:20,map:vis?map:null}));bb.extend(pos);if(fit===false){bounds.extend(pos);nb++}});
     GR.갈곳=(GR.갈곳L||[]).concat(gOv);
@@ -159,6 +159,7 @@ async function start(){
       <div class="a" id="ncA">${esc(x.a)}</div><div class="i">${esc(info)}</div>
       <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a>${r&&r.tel?`<a class="call" href="tel:${esc(r.tel.replace(/[^0-9]/g,''))}">📞 전화</a>`:''}<button class="nx2" id="ncN">다음 ›</button></div>`;
     c.hidden=false;document.body.classList.add('hasCard');
+    const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x));r?window.IMSHOW(r):openPop(x,'갈 곳 '+(ci+1),LL(x.y,x.x))};
     $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
@@ -206,7 +207,7 @@ async function start(){
 }
 // ===== 전체 매물: 임장 퀘스트(공유한 사람만 열 수 있음)가 이 창을 열면, 그 창에서 직접 받아 옴. 공개 사이트에는 매물 자료를 두지 않음 =====
 try{localStorage.removeItem('im-key')}catch(e){}
-const CATS=[['내 매물','#22b35e'],['거의 확실','#ff4d2e'],['의심','#ffb300'],['시장 매물','#2f8cff']];
+const CATS=[['내 매물','#8b5cf6'],['거의 확실','#ff4d2e'],['의심','#ffb300'],['시장 매물','#2f8cff']];
 const num=s=>+String(s||'').replace(/[^0-9.]/g,'')||0;
 const eok=s=>{const n=num(s);if(!n)return '';const e=Math.floor(n/10000),r=n%10000;return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString():'')};
 const kmOf=(a,b)=>{const R=6371,r=Math.PI/180,x=(b.y-a.y)*r,y=(b.x-a.x)*r,h=Math.sin(x/2)**2+Math.cos(a.y*r)*Math.cos(b.y*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
