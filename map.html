@@ -105,7 +105,7 @@ async function start(){
     const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:z,map});(GR[cat]=GR[cat]||[]).push(ov);bounds.extend(pos);nb++;
   };
   // 체크한 곳 (작게)
-  for(const x of D.d||[]){const st=COL[x.st]?x.st:'공실';addPin(x,'',COL[st],'fin',st==='공실'?12:st==='사용중'?11:st==='거래완료'?10:5,'✓',st)}
+  for(const x of D.d||[]){const st=COL[x.st]?x.st:'공실';addPin(x,'',COL[st],'fin',st==='공실'?12:st==='사용중'?11:st==='거래완료'?10:5,'✓ '+st,'다녀온곳')}
   // 동선 선: 출발점 → 남은 곳 전체
   const line=[];
   if(D.st){const p=LL(D.st.y,D.st.x);line.push(p);bounds.extend(p);nb++;
@@ -118,10 +118,10 @@ async function start(){
   }
   S.forEach((x,i)=>{const n=(D.from||1)+i;addPin(x,'',CATC(x),i===0?'nx now':'nx',30-i,'다음 '+(i+1),'갈곳')});
   // 아래 칩: 눌러서 종류별로 켜고 끄기
-  const CH=[['갈곳','다음 갈 곳','#ef6a1c']].concat(Object.keys(COL).map(k=>[k,k,COL[k]]));
-  const cnt=k=>k==='갈곳'?S.length:(D.d||[]).filter(x=>(COL[x.st]?x.st:'공실')===k).length;
-  $('chips').innerHTML=CH.filter(c=>cnt(c[0])).map(([k,l,c])=>`<button class="chip on" data-k="${k}" style="--c:${c}"><i></i>${l} ${cnt(k)}</button>`).join('');
-  $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=!b.classList.contains('on');b.classList.toggle('on',on);(GR[b.dataset.k]||[]).forEach(o=>o.setMap(on?map:null));pop.setMap(null)};
+  // 아래 체크: 갈 곳(남은 곳 전체 수) · 다녀온 곳 + 매물 종류 4개 (initAll에서 붙임)
+  const CH=[['갈곳','갈 곳','#ef6a1c',SALL.length],['다녀온곳','다녀온 곳','#9aa6b6',(D.d||[]).length]];
+  $('chips').innerHTML=CH.filter(c=>c[3]).map(([k,l,c,n])=>`<button class="chip on" data-k="${k}" style="--c:${c}"><i></i>${l} ${n.toLocaleString()}</button>`).join('');
+  $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.c!=null){window.IMCAT&&window.IMCAT(+b.dataset.c);return}const on=!b.classList.contains('on');b.classList.toggle('on',on);(GR[b.dataset.k]||[]).forEach(o=>o.setMap(on?map:null));pop.setMap(null)};
   let mv=null;try{mv=JSON.parse(sessionStorage.getItem('mv')||'null');sessionStorage.removeItem('mv')}catch(e){}
   if(mv){map.setLevel(mv.lv);map.setCenter(LL(mv.la,mv.lo));say('새 결과로 바꿨어요',1800)}else if(nb)map.setBounds(bounds,60,60,60,60);
   // 임장 퀘스트에서 결과를 누르면 복사해 둔 새 동선을, 이 탭으로 돌아올 때 읽어서 바로 바꿈
@@ -130,7 +130,7 @@ async function start(){
     location.replace('map.html?v='+Date.now()+h)}catch(e){}};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('focus',pull);
   const km=line.length>1?(new K.Polyline({path:line}).getLength()/1000):0;
-  $('cap').textContent=(D.t||'임장 동선')+(SALL.length?` · 남은 ${SALL.length.toLocaleString()}곳 · 다음 ${S.length}곳 동선`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
+  $('cap').textContent=(D.t||'임장 동선')+(SALL.length?` · 갈 곳 ${SALL.length.toLocaleString()}곳 (다음 ${S.length}곳 동선)`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
   K.event.addListener(map,'click',()=>{if(!mode)pop.setMap(null)});
 
   // 내 위치
@@ -218,7 +218,10 @@ async function initAll(map,K,LL,getMode,nb){
   $('fGb').innerHTML=['매매','월세','미정'].map(g=>`<button data-g="${g}" class="${F.gb.has(g)?'on':''}">${g==='미정'?'기타·없음':g}</button>`).join('');
   $('fGun').innerHTML='<option value="">전체</option>'+[...new Set(R.map(r=>r.gun))].sort().map(g=>`<option${g===F.gun?' selected':''}>${esc(g)}</option>`).join('');
   $('fMin').value=F.min||'';$('fMax').value=F.max||'';
-  $('fCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.c;F.cat.has(k)?F.cat.delete(k):F.cat.add(k);b.classList.toggle('on');apply()};
+  const catChips=()=>{document.querySelectorAll('#chips [data-c],#fCat [data-c]').forEach(b=>b.classList.toggle('on',F.cat.has(+b.dataset.c)))};
+  $('chips').insertAdjacentHTML('beforeend',CATS.map(([n,c],k)=>`<button class="chip" data-c="${k}" style="--c:${c}"><i></i>${n} ${R.filter(r=>r.c===k).length.toLocaleString()}</button>`).join(''));
+  window.IMCAT=k=>{F.cat.has(k)?F.cat.delete(k):F.cat.add(k);catChips();apply()};catChips();
+  $('fCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;window.IMCAT(+b.dataset.c)};
   $('fGb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;F.gb.has(g)?F.gb.delete(g):F.gb.add(g);b.classList.toggle('on');apply()};
   $('fGun').onchange=e=>{F.gun=e.target.value;apply()};
   $('fMin').onchange=e=>{F.min=num(e.target.value);apply()};$('fMax').onchange=e=>{F.max=num(e.target.value);apply()};
