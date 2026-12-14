@@ -15,8 +15,8 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .pin.big{width:34px;height:34px;line-height:29px;font-size:14px;box-shadow:0 0 0 4px rgba(239,106,28,.45),0 1px 6px rgba(0,0,0,.6)}
 .pin.fin{background:#1b2430!important;border-color:var(--c);width:16px;height:16px;border-width:3px;font-size:0;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 8px 2px var(--c)}
 .pin.gd{width:16px;height:16px;font-size:0;border-width:2px}
-.spark{animation:sk 1.1s ease-in-out infinite}
-@keyframes sk{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,77,46,.9),0 0 6px 2px #ff4d2e}50%{transform:scale(1.35);box-shadow:0 0 0 8px rgba(255,77,46,0),0 0 16px 6px #ffd400}}
+.spark{animation:sk 1.2s ease-out infinite}
+@keyframes sk{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,45,45,.85)}12%{transform:scale(1.45)}24%{transform:scale(1)}36%{transform:scale(1.35);box-shadow:0 0 0 6px rgba(255,45,45,.35)}55%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,45,45,0)}100%{transform:scale(1)}}
 .star{font-size:24px;line-height:1;cursor:pointer;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ff4d2e);animation:spin 2.2s linear infinite;user-select:none}
 .pin.gd.star{width:auto;height:auto;background:none!important;border:0;box-shadow:none;font-size:24px}
 @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -208,7 +208,7 @@ function askKey(map,K,LL,getMode,nb,bad){
 async function initAll(map,K,LL,getMode,nb){
   let D;try{D=await loadRows()}catch(e){try{localStorage.removeItem('im-key')}catch(x){}IKEY='';askKey(map,K,LL,getMode,nb,true);return}
   if(!D){askKey(map,K,LL,getMode,nb);return}
-  const R=D.rows.map((r,i)=>({i,y:r[0],x:r[1],c:r[2],a:r[3],gb:r[4],sale:r[5],dep:r[6],rent:r[7],fl:r[8],ld:r[9],nm:r[10],tel:r[11],memo:r[12],kind:r[13],acc:r[14],when:r[15],nw:r[16]||0,gun:r[3].split(' ')[0]+(/구$/.test(r[3].split(' ')[1]||'')?' '+r[3].split(' ')[1]:'')}));
+  const R=D.rows.map((r,i)=>({i,y:r[0],x:r[1],c:r[2],a:r[3],gb:r[4],sale:r[5],dep:r[6],rent:r[7],fl:r[8],ld:r[9],nm:r[10],tel:r[11],memo:r[12],kind:r[13],acc:r[14],when:r[15],nw:(r[16]&&(Date.now()-Date.parse(r[16]+'T00:00:00+09:00'))/864e5<8)?1:0,nd:r[16]||'',gun:r[3].split(' ')[0]+(/구$/.test(r[3].split(' ')[1]||'')?' '+r[3].split(' ')[1]:'')}));
   const img=CATS.map(([,c])=>new K.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"><circle cx="9" cy="9" r="7" fill="${c}" stroke="#fff" stroke-width="2.2"/></svg>`),new K.Size(18,18),{offset:new K.Point(9,9)}));
   const pop=new K.CustomOverlay({yAnchor:1,zIndex:55});
   const F={cat:new Set(),gb:new Set(['매매','월세','미정']),gun:'',min:0,max:0,q:''};
@@ -219,7 +219,7 @@ async function initAll(map,K,LL,getMode,nb){
   const show=r=>{const q=encodeURIComponent(r.a),[cn,cc]=CATS[r.c];
     const price=[r.sale&&'매매 '+eok(r.sale),(r.dep||r.rent)&&'월세 '+(eok(r.dep)||'0')+'/'+(num(r.rent).toLocaleString())].filter(Boolean).join(' · ');
     const el=document.createElement('div');el.className='pop';
-    el.innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(r.a)}</b><span class="tag" style="background:${cc}">${cn}</span>${r.nw?'<span class="tag" style="background:#e0402a">✨ 새 매물</span>':''}${r.gb?`<span class="tag" style="background:#46566b">${esc(r.gb)}</span>`:''}${r.kind?`<span class="tag" style="background:#46566b">${esc(r.kind)}</span>`:''}
+    el.innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(r.a)}</b><span class="tag" style="background:${cc}">${cn}</span>${r.nw?`<span class="tag" style="background:#e0402a">💓 새로 올라옴 ${esc(r.nd.slice(5).replace('-','/'))}</span>`:''}${r.gb?`<span class="tag" style="background:#46566b">${esc(r.gb)}</span>`:''}${r.kind?`<span class="tag" style="background:#46566b">${esc(r.kind)}</span>`:''}
       ${price?`<div style="font-weight:800;margin-top:6px">${esc(price)}</div>`:''}${(r.fl||r.ld)?`<div>${r.fl?'건물 '+esc(r.fl):''}${r.fl&&r.ld?' · ':''}${r.ld?'대지 '+esc(r.ld):''}</div>`:''}
       ${r.nm?`<div>${esc(r.nm)}</div>`:''}${r.tel?`<div>☎ <a href="tel:${esc(r.tel.replace(/[^0-9]/g,''))}" style="all:unset;color:#1d4ea0;font-weight:800;cursor:pointer">${esc(r.tel)}</a></div>`:''}
       ${r.memo?`<div class="m">${esc(r.memo)}</div>`:''}${r.acc?'':'<div class="m">위치는 리 중심(대략)</div>'}
@@ -240,7 +240,7 @@ async function initAll(map,K,LL,getMode,nb){
   $('fGun').innerHTML='<option value="">전체</option>'+[...new Set(R.map(r=>r.gun))].sort().map(g=>`<option${g===F.gun?' selected':''}>${esc(g)}</option>`).join('');
   $('fMin').value=F.min||'';$('fMax').value=F.max||'';
   const catChips=()=>{document.querySelectorAll('#chips [data-c],#fCat [data-c]').forEach(b=>b.classList.toggle('on',F.cat.has(+b.dataset.c)))};
-  const nNew=R.filter(r=>r.nw).length;$('chips').insertAdjacentHTML('beforeend',CATS.map(([n,c],k)=>`<button class="chip" data-c="${k}" style="--c:${c}"><i></i>${n} ${R.filter(r=>r.c===k).length.toLocaleString()}${(n2=>n2?` · ✨새 ${n2}`:'')(R.filter(r=>r.c===k&&r.nw).length)}</button>`).join(''));
+  const nNew=R.filter(r=>r.nw).length;$('chips').insertAdjacentHTML('beforeend',CATS.map(([n,c],k)=>`<button class="chip" data-c="${k}" style="--c:${c}"><i></i>${n} ${R.filter(r=>r.c===k).length.toLocaleString()}${(n2=>n2?` · 💓새 ${n2}`:'')(R.filter(r=>r.c===k&&r.nw).length)}</button>`).join(''));
   window.IMCAT=k=>{F.cat.has(k)?F.cat.delete(k):F.cat.add(k);catChips();apply()};catChips();
   $('fCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;window.IMCAT(+b.dataset.c)};
   $('fGb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;F.gb.has(g)?F.gb.delete(g):F.gb.add(g);b.classList.toggle('on');apply()};
