@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .nowc .r .go{background:#0064ff;color:#fff}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
 body.hasCard .legend{bottom:240px}
 [hidden]{display:none!important}
-.cap{visibility:hidden}.regs .rg{white-space:nowrap}.regs{position:absolute;z-index:11;left:10px;right:150px;top:10px;display:flex;flex-direction:column;gap:6px}
+.cap{visibility:hidden}.regs .rg{white-space:nowrap}#gunList{flex-wrap:wrap}.srch{display:flex;gap:6px;max-width:330px}.srch input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #f07020;background:rgba(14,22,34,.9);color:#fff}.srch input::placeholder{color:#b8c2cf}.srch button{flex:none;width:46px;border-radius:12px;border:0;background:rgba(14,22,34,.9);color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}.qn{white-space:nowrap;align-self:center;background:rgba(14,22,34,.9);color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px}.regs{position:absolute;z-index:11;left:10px;right:150px;top:10px;display:flex;flex-direction:column;gap:6px}
 .rrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rrow::-webkit-scrollbar{display:none}
 .rg.sm{font-size:14px;padding:6px 10px;flex:none;white-space:nowrap}
 .rg{all:unset;cursor:pointer;background:rgba(14,22,34,.9);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:9px 14px;font-size:16px;font-weight:800}
@@ -163,20 +163,24 @@ async function start(){
     if(k==='d'){(GR.다녀온곳||[]).forEach(o=>o.setMap(off?null:map))}else{off?HID.add(k):HID.delete(k);gOv.forEach(o=>{if(o.g===k)o.setMap(off?null:map)})}pop.setMap(null)};
   drawPage(false);
   // ===== 위 지역 탭 =====
-  const GUNS=[...new Set(SALL0.map(x=>x.g).filter(Boolean))];
+  const GUNS=[...new Set(SALL0.map(x=>x.g).filter(Boolean))].sort((a,b)=>SALL0.filter(x=>x.g===b).length-SALL0.filter(x=>x.g===a).length);
   const near=arr=>{const left=arr.slice(),out=[];let p=ME||D.st||left[0];while(left.length){let bi=0,bd=1e18;for(let i=0;i<left.length;i++){const d=(left[i].y-p.y)**2+((left[i].x-p.x)*.8)**2;if(d<bd){bd=d;bi=i}}p=left.splice(bi,1)[0];out.push(p)}
     const hot=out.filter(x=>x.n);return hot.length?near0(hot).concat(near0(out.filter(x=>!x.n),hot[hot.length-1])):out};
   const near0=(arr,st)=>{const left=arr.slice(),out=[];let p=st||ME||D.st||left[0];while(left.length){let bi=0,bd=1e18;for(let i=0;i<left.length;i++){const d=(left[i].y-p.y)**2+((left[i].x-p.x)*.8)**2;if(d<bd){bd=d;bi=i}}p=left.splice(bi,1)[0];out.push(p)}return out};
   // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 이번 주 새 먼저 그다음 가까운 순
   const emdOf=x=>(x.a||'').split(' ')[1]||'';
   let REG=(SALL[0]&&SALL[0].g)||GUNS[0]||'',EMD='',GOPEN=false;
-  const pick=()=>{const arr=SALL0.filter(x=>x.g===REG&&(!EMD||emdOf(x)===EMD));SALL=near0(arr.filter(x=>x.n)).concat(near0(arr.filter(x=>!x.n),arr.filter(x=>x.n).slice(-1)[0]));ci=0};
-  const mkRegs=()=>{const inG=SALL0.filter(x=>x.g===REG),emds=[...new Set(inG.map(emdOf))].filter(Boolean).map(e=>[e,inG.filter(x=>emdOf(x)===e).length]).sort((a,b)=>b[1]-a[1]);
-    $('regs').innerHTML=`<div class="rrow"><button class="rg on" data-tog="1">${esc(REG)} ${GOPEN?'▲':'▼'}</button></div>`+(GOPEN?`<div class="rrow">${GUNS.map(g=>`<button class="rg${REG===g?' on':''}" data-g="${esc(g)}">${esc(g)} ${SALL0.filter(x=>x.g===g).length}</button>`).join('')}</div>`:'')
-      +`<div class="rrow emd"><button class="rg sm${!EMD?' on':''}" data-e="">전체 ${inG.length}</button>${emds.map(([e,n])=>`<button class="rg sm${EMD===e?' on':''}" data-e="${esc(e)}">${esc(e)} ${n}</button>`).join('')}</div>`;
-    $('regs').hidden=!GUNS.length};
+  const qOk=x=>{const q=EMD.replace(/\s+/g,' ').trim();if(!q)return true;const a=(x.a||'').replace(/\s+/g,'');return q.split(' ').every(w=>a.includes(w))};
+  const pick=()=>{const arr=SALL0.filter(x=>x.g===REG&&qOk(x));SALL=near0(arr.filter(x=>x.n)).concat(near0(arr.filter(x=>!x.n),arr.filter(x=>x.n).slice(-1)[0]));ci=0};
+  const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
+    if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="gunRow"></div><div class="rrow" id="gunList"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소로 찾기 (예: 금왕 유촌)" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
+      let tm=null;$('qIn').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{EMD=$('qIn').value;apply(true)},350)});
+      $('qX').onclick=()=>{$('qIn').value='';EMD='';apply(true)}}
+    $('gunRow').innerHTML=`<button class="rg on" data-tog="1">${esc(REG)} ${cnt(REG)} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
+    $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button class="rg sm${REG===g?' on':''}" data-g="${esc(g)}">${esc(g)} ${cnt(g)}</button>`).join(''):'';
+    $('gunList').hidden=!GOPEN;$('regs').hidden=!GUNS.length};
   const apply=fit=>{pick();mkRegs();mkChips();drawPage(fit);window.IMCARD&&window.IMCARD();pop.setMap(null);$('cap').textContent=REG+(EMD?' '+EMD:'')+` · 갈 곳 ${SALL.length.toLocaleString()}곳`};
-  $('regs').onclick=e=>{const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}GOPEN=false;if(b.dataset.g!=null){REG=b.dataset.g;EMD=''}else EMD=b.dataset.e;apply(true)};
+  $('regs').onclick=e=>{const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}GOPEN=false;if(b.dataset.g!=null){REG=b.dataset.g}apply(true)};
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
   const updCard=()=>{const c=$('nowc');if(!SALL.length){c.hidden=true;document.body.classList.remove('hasCard');return}
     const x=SALL[ci],q=encodeURIComponent(x.a);
