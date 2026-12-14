@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>임장 동선 위성지도</title>
+<title>임장 통합지도</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR','Malgun Gothic',sans-serif}
@@ -22,13 +22,34 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:rgba(14,22,34,.88);border:2px solid var(--c);color:#fff;font-size:13px;font-weight:800;opacity:.45}
 .chip.on{opacity:1}.chip i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
 .mlab{background:#fff;border:2px solid #ef6a1c;border-radius:8px;padding:3px 8px;font:800 13px system-ui;color:#111;white-space:nowrap;pointer-events:none}
+.mk{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.panel{position:absolute;z-index:30;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;background:#fff;color:#14202e;border-radius:16px 16px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.35);padding:12px 14px 18px;font-size:14px}
+.panel[hidden]{display:none}.panel h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}.panel h3 .sp{flex:1}
+.panel .close{all:unset;cursor:pointer;font-size:22px;color:#5b6878;padding:0 6px}
+.fg{margin:10px 0}.fg>label{display:block;font-size:12px;font-weight:800;color:#5b6878;margin-bottom:5px}
+.tg{display:flex;flex-wrap:wrap;gap:6px}.tg button{all:unset;cursor:pointer;padding:7px 11px;border-radius:999px;border:2px solid var(--c,#c9d2dc);font-weight:700;font-size:13px;display:inline-flex;gap:5px;align-items:center;opacity:.45}
+.tg button.on{opacity:1;background:color-mix(in srgb,var(--c,#2f8cff) 14%,#fff)}.tg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.panel input,.panel select{font:inherit;padding:8px 10px;border:1px solid #c9d2dc;border-radius:8px;min-width:0}
+.rng{display:flex;gap:6px;align-items:center}.rng input{width:90px}
+.li{display:flex;gap:10px;padding:10px 2px;border-top:1px solid #e3e8ee;cursor:pointer;align-items:flex-start}.li i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--c)}
+.li .a{font-weight:800}.li .s{color:#5b6878;font-size:13px}.li .d{margin-left:auto;flex:none;font-weight:800;color:#1d4ea0}
+.pop .tag{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:12px;font-weight:800;margin:4px 4px 0 0}
+.pop .m{color:#5b6878;font-size:12px;margin-top:4px;max-height:5.8em;overflow:auto}
 #msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;background:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;max-width:90vw;text-align:center}
 </style></head><body>
 <div id="map"></div>
-<div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="typeBtn">일반지도</button><button class="btn" id="meBtn">📍 내 위치</button></div>
-<div class="tools"><button class="btn" data-m="dist">📏 거리</button><button class="btn" data-m="area">⬛ 면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
+<div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="typeBtn">일반지도</button><button class="btn" id="cadBtn">지적도</button><button class="btn" id="meBtn">📍 내 위치</button></div>
+<div class="tools"><button class="btn" id="fBtn">🔍 필터</button><button class="btn" id="lBtn">📋 가까운 순</button><button class="btn" data-m="dist">📏 거리</button><button class="btn" data-m="area">⬛ 면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
 <div class="legend" id="chips"></div>
 <div id="msg" hidden></div>
+<div class="panel" id="fp" hidden><h3>🔍 매물 필터<span class="sp"></span><span id="fCnt" style="font-size:13px;color:#5b6878"></span><button class="close" data-x="fp">×</button></h3>
+ <div class="fg"><label>종류</label><div class="tg" id="fCat"></div></div>
+ <div class="fg"><label>구분</label><div class="tg" id="fGb"></div></div>
+ <div class="fg"><label>지역</label><select id="fGun"><option value="">전체</option></select></div>
+ <div class="fg"><label>연면적 (평)</label><div class="rng"><input id="fMin" inputmode="numeric" placeholder="최소"> ~ <input id="fMax" inputmode="numeric" placeholder="최대"></div></div>
+ <div class="fg"><label>검색 (주소·회사·메모)</label><input id="fQ" style="width:100%" placeholder="예: 금왕 / 수태리 / 폐업"></div>
+</div>
+<div class="panel" id="lp" hidden><h3><span id="lTit">가까운 순</span><span class="sp"></span><button class="close" data-x="lp">×</button></h3><div id="lBody"></div></div>
 <script>
 // 카카오 JavaScript 키 (https://smski52026.github.io 도메인에서만 작동)
 const KAKAO_KEY='f066c2f237a991563baeb0beaeb49a91';
@@ -52,15 +73,17 @@ async function readHash(){
 const fallback=()=>{if(loaded)return;loaded=true;location.replace('map-esri.html?k=0'+location.hash)};
 let loaded=false;const tm=setTimeout(fallback,20000);
 const sc=document.createElement('script');
-sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&autoload=false';
+sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&libraries=clusterer&autoload=false';
 sc.onerror=fallback;
 sc.onload=()=>{if(!window.kakao||!kakao.maps){fallback();return}kakao.maps.load(()=>{if(loaded)return;loaded=true;clearTimeout(tm);start()})};
 document.head.appendChild(sc);
 
+let ME=null;
 async function start(){
   const D=await readHash(),K=kakao.maps,LL=(y,x)=>new K.LatLng(y,x);
   const map=new K.Map($('map'),{center:LL(36.93,127.6),level:9,mapTypeId:K.MapTypeId.HYBRID});
   map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+  let cad=false;$('cadBtn').onclick=()=>{cad=!cad;cad?map.addOverlayMapTypeId(K.MapTypeId.USE_DISTRICT):map.removeOverlayMapTypeId(K.MapTypeId.USE_DISTRICT);$('cadBtn').classList.toggle('on',cad)};
   let sat=true;$('typeBtn').onclick=()=>{sat=!sat;map.setMapTypeId(sat?K.MapTypeId.HYBRID:K.MapTypeId.ROADMAP);$('typeBtn').textContent=sat?'일반지도':'위성지도'};
   const bounds=new K.LatLngBounds();let nb=0;
   // 말풍선
@@ -109,12 +132,13 @@ async function start(){
   // 내 위치
   let me=null,first=false;
   const track=()=>{if(!navigator.geolocation){say('이 기기는 위치를 못 잡아요',2500);return}
-    navigator.geolocation.watchPosition(p=>{const ll=LL(p.coords.latitude,p.coords.longitude);
+    navigator.geolocation.watchPosition(p=>{const ll=LL(p.coords.latitude,p.coords.longitude);ME={y:p.coords.latitude,x:p.coords.longitude};
       if(!me){const el=document.createElement('div');el.className='me';me=new K.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:60,map})}else me.setPosition(ll);
       if(first){first=false;map.setLevel(Math.min(map.getLevel(),4));map.panTo(ll)}},
       e=>{if(first){first=false;say(e.code===1?'위치 권한을 허용해 주세요':'위치를 못 잡았어요',2800)}},{enableHighAccuracy:true,maximumAge:5000})};
   $('meBtn').onclick=()=>{if(me){map.setLevel(Math.min(map.getLevel(),4));map.panTo(me.getPosition())}else{first=true;track()}};
   track();
+  initAll(map,K,LL,()=>mode,nb);
 
   // 거리·면적 재기
   let mode='',path=[],shape=null,lab=null,shapes=[];
@@ -134,5 +158,73 @@ async function start(){
     const len=new K.Polyline({path:mode==='area'&&path.length>2?path.concat([path[0]]):path}).getLength();
     const txt=mode==='area'?(path.length>2?fmtA(shape.getArea())+' · 둘레 '+fmtL(len):'점을 더 찍어 주세요'):fmtL(len);
     lab.setPosition(p);lab.setContent('<div class="mlab">'+txt+'</div>')});
+}
+// ===== 전체 매물 (잠가 둔 idata.json) =====
+const sp0=new URLSearchParams(location.search);
+let IKEY='';try{IKEY=sp0.get('k')||localStorage.getItem('im-key')||'';if(sp0.get('k'))localStorage.setItem('im-key',IKEY)}catch(e){IKEY=sp0.get('k')||''}
+if(sp0.get('k')){sp0.delete('k');history.replaceState(null,'',location.pathname+(sp0.toString()?'?'+sp0:'')+location.hash)}
+const CATS=[['내 매물','#22b35e'],['거의 확실','#ff4d2e'],['의심','#ffb300'],['시장 매물','#2f8cff']];
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function loadRows(){
+  if(!IKEY)return null;
+  const f=await (await fetch('idata.json',{cache:'no-store'})).json();
+  const key=await crypto.subtle.importKey('raw',new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(IKEY))).slice(0,16),'AES-GCM',false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(f.iv)},key,b64u(f.ct));
+  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
+const num=s=>+String(s||'').replace(/[^0-9.]/g,'')||0;
+const eok=s=>{const n=num(s);if(!n)return '';const e=Math.floor(n/10000),r=n%10000;return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString():'')};
+const kmOf=(a,b)=>{const R=6371,r=Math.PI/180,x=(b.y-a.y)*r,y=(b.x-a.x)*r,h=Math.sin(x/2)**2+Math.cos(a.y*r)*Math.cos(b.y*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+async function initAll(map,K,LL,getMode,nb){
+  let D;try{D=await loadRows()}catch(e){say('전체 매물을 못 열었어요. 임장 퀘스트에서 위성지도 버튼으로 다시 열어 주세요',5000);return}
+  if(!D){say('전체 매물은 임장 퀘스트의 🛰 지도 버튼으로 열면 함께 보여요',4000);return}
+  const R=D.rows.map((r,i)=>({i,y:r[0],x:r[1],c:r[2],a:r[3],gb:r[4],sale:r[5],dep:r[6],rent:r[7],fl:r[8],ld:r[9],nm:r[10],tel:r[11],memo:r[12],kind:r[13],acc:r[14],when:r[15],gun:r[3].split(' ')[0]+(/구$/.test(r[3].split(' ')[1]||'')?' '+r[3].split(' ')[1]:'')}));
+  const img=CATS.map(([,c])=>new K.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"><circle cx="9" cy="9" r="7" fill="${c}" stroke="#fff" stroke-width="2.2"/></svg>`),new K.Size(18,18),{offset:new K.Point(9,9)}));
+  const pop=new K.CustomOverlay({yAnchor:1,zIndex:55});
+  const F={cat:new Set([0,1,2,3]),gb:new Set(['매매','월세','미정']),gun:'',min:0,max:0,q:''};
+  try{const s=JSON.parse(localStorage.getItem('im-f')||'null');if(s){F.cat=new Set(s.cat);F.gb=new Set(s.gb);F.gun=s.gun||'';F.min=s.min||0;F.max=s.max||0}}catch(e){}
+  const gbOf=r=>!r.gb?'미정':r.gb;
+  const gbs=r=>String(r.gb||'').split(',').filter(g=>g==='매매'||g==='월세');
+  const pass=r=>F.cat.has(r.c)&&(gbs(r).length?gbs(r).some(g=>F.gb.has(g)):F.gb.has('미정'))&&(!F.gun||r.gun===F.gun)&&(!F.min||num(r.fl)>=F.min)&&(!F.max||num(r.fl)<=F.max)&&(!F.q||(r.a+' '+r.nm+' '+r.memo).includes(F.q));
+  const show=r=>{const q=encodeURIComponent(r.a),[cn,cc]=CATS[r.c];
+    const price=[r.sale&&'매매 '+eok(r.sale),(r.dep||r.rent)&&'월세 '+(eok(r.dep)||'0')+'/'+(num(r.rent).toLocaleString())].filter(Boolean).join(' · ');
+    const el=document.createElement('div');el.className='pop';
+    el.innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(r.a)}</b><span class="tag" style="background:${cc}">${cn}</span>${r.gb?`<span class="tag" style="background:#46566b">${esc(r.gb)}</span>`:''}${r.kind?`<span class="tag" style="background:#46566b">${esc(r.kind)}</span>`:''}
+      ${price?`<div style="font-weight:800;margin-top:6px">${esc(price)}</div>`:''}${(r.fl||r.ld)?`<div>${r.fl?'건물 '+esc(r.fl):''}${r.fl&&r.ld?' · ':''}${r.ld?'대지 '+esc(r.ld):''}</div>`:''}
+      ${r.nm?`<div>${esc(r.nm)}</div>`:''}${r.tel?`<div>☎ <a href="tel:${esc(r.tel.replace(/[^0-9]/g,''))}" style="all:unset;color:#1d4ea0;font-weight:800;cursor:pointer">${esc(r.tel)}</a></div>`:''}
+      ${r.memo?`<div class="m">${esc(r.memo)}</div>`:''}${r.acc?'':'<div class="m">위치는 리 중심(대략)</div>'}
+      <div class="r"><a style="background:#0064ff;color:#fff" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a><a style="background:#fee500;color:#191919" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오</a><a style="background:#03c75a;color:#fff" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버</a></div>`;
+    el.querySelector('.x').onclick=e=>{e.stopPropagation();pop.setMap(null)};el.addEventListener('mousedown',e=>e.stopPropagation());el.addEventListener('touchstart',e=>e.stopPropagation());
+    pop.setContent(el);pop.setPosition(LL(r.y,r.x));pop.setMap(map)};
+  const cl=new K.MarkerClusterer({map,averageCenter:true,minLevel:8,gridSize:50,styles:[{width:'38px',height:'38px',background:'rgba(20,32,46,.85)',border:'2px solid #fff',borderRadius:'50%',color:'#fff',textAlign:'center',lineHeight:'34px',fontWeight:'800',fontSize:'13px'}]});
+  const MK=R.map(r=>{const m=new K.Marker({position:LL(r.y,r.x),image:img[r.c]});K.event.addListener(m,'click',()=>{if(!getMode())show(r)});return m});
+  let VIS=[];
+  const apply=()=>{VIS=R.filter(pass);cl.clear();cl.addMarkers(VIS.map(r=>MK[r.i]));$('fCnt').textContent=VIS.length.toLocaleString()+'곳';pop.setMap(null);
+    try{localStorage.setItem('im-f',JSON.stringify({cat:[...F.cat],gb:[...F.gb],gun:F.gun,min:F.min,max:F.max}))}catch(e){}
+    if(!$('lp').hidden)list()};
+  // 필터 화면
+  $('fCat').innerHTML=CATS.map(([n,c],k)=>`<button data-c="${k}" style="--c:${c}" class="${F.cat.has(k)?'on':''}"><i></i>${n} ${R.filter(r=>r.c===k).length.toLocaleString()}</button>`).join('');
+  $('fGb').innerHTML=['매매','월세','미정'].map(g=>`<button data-g="${g}" class="${F.gb.has(g)?'on':''}">${g==='미정'?'기타·없음':g}</button>`).join('');
+  $('fGun').innerHTML='<option value="">전체</option>'+[...new Set(R.map(r=>r.gun))].sort().map(g=>`<option${g===F.gun?' selected':''}>${esc(g)}</option>`).join('');
+  $('fMin').value=F.min||'';$('fMax').value=F.max||'';
+  $('fCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.c;F.cat.has(k)?F.cat.delete(k):F.cat.add(k);b.classList.toggle('on');apply()};
+  $('fGb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;F.gb.has(g)?F.gb.delete(g):F.gb.add(g);b.classList.toggle('on');apply()};
+  $('fGun').onchange=e=>{F.gun=e.target.value;apply()};
+  $('fMin').onchange=e=>{F.min=num(e.target.value);apply()};$('fMax').onchange=e=>{F.max=num(e.target.value);apply()};
+  let qt;$('fQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim();apply()},300)};
+  // 가까운 순 목록 (내 위치, 없으면 지도 가운데 기준)
+  const list=()=>{const c=map.getCenter(),o=ME||{y:c.getLat(),x:c.getLng()};
+    const arr=VIS.map(r=>[kmOf(o,r),r]).sort((a,b)=>a[0]-b[0]).slice(0,60);
+    $('lTit').textContent=(ME?'📍 내 위치':'지도 가운데')+'에서 가까운 순 · '+VIS.length.toLocaleString()+'곳 중 60';
+    $('lBody').innerHTML=arr.map(([d,r])=>{const p=r.sale?'매매 '+eok(r.sale):(r.dep||r.rent)?'월세 '+(eok(r.dep)||'0')+'/'+num(r.rent).toLocaleString():'';
+      return `<div class="li" data-i="${r.i}"><i style="--c:${CATS[r.c][1]}"></i><div><div class="a">${esc(r.a)}</div><div class="s">${CATS[r.c][0]}${p?' · '+esc(p):''}${r.fl?' · '+esc(r.fl):''}</div></div><span class="d">${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</span></div>`}).join('')||'<p>조건에 맞는 매물이 없어요</p>'};
+  $('lBody').onclick=e=>{const li=e.target.closest('.li');if(!li)return;const r=R[+li.dataset.i];$('lp').hidden=true;map.setLevel(4);map.panTo(LL(r.y,r.x));show(r)};
+  $('fBtn').onclick=()=>{$('lp').hidden=true;$('fp').hidden=!$('fp').hidden};
+  $('lBtn').onclick=()=>{$('fp').hidden=true;if($('lp').hidden){list();$('lp').hidden=false}else $('lp').hidden=true};
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{$(b.dataset.x).hidden=true});
+  K.event.addListener(map,'click',()=>{if(!getMode())pop.setMap(null)});
+  apply();
+  if(!nb){map.setLevel(10)}
+  say(`전체 매물 ${R.length.toLocaleString()}곳 (매물확보방 ${D.date||''} 기준)`,2500);
 }
 </script></body></html>

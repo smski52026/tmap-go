@@ -25,7 +25,10 @@ function show(p){last=p;const {latitude:la,longitude:lo,accuracy:ac}=p.coords;le
   if(RI){let best=null,bd=1e9;for(const [n,a,b] of RI){const d=km(la,lo,a,b);if(d<bd){bd=d;best=n}}name=best||''}
   txt=`현위치 ${la.toFixed(5)},${lo.toFixed(5)}${name?' '+name:''}`;
   $('where').textContent=name||`${la.toFixed(5)}, ${lo.toFixed(5)}`;
-  $('sub').textContent=`정확도 약 ${Math.round(ac)}m`;$('go').style.display='block';$('retry').style.display='block'}
+  $('sub').textContent=`정확도 약 ${Math.round(ac)}m`;$('go').style.display='block';$('retry').style.display='block'
+  // 임장 퀘스트가 이 탭을 열었으면 위치를 바로 보내 줌 (복사·붙여넣기 없이)
+  try{if(window.opener&&!window.opener.closed){window.opener.postMessage(txt,'*');$('done').innerHTML='임장 퀘스트로 위치를 보냈어요 ✅<br>이 탭을 닫고 돌아가세요.';$('done').style.display='block';navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{});setTimeout(()=>{try{window.close()}catch(e){}},900)}}catch(e){}
+}
 function fail(e){$('where').textContent='위치를 못 잡았어요';$('sub').textContent=e.code===1?'위치 권한을 허용해 주세요 (주소창 왼쪽 자물쇠 → 권한)':'GPS가 잡히는 곳에서 다시 눌러 주세요';$('retry').style.display='block'}
 function get(){$('where').textContent='GPS 확인 중…';navigator.geolocation.getCurrentPosition(show,fail,{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
 $('retry').onclick=get;
