@@ -52,6 +52,8 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .nowc .r .go{background:#0064ff;color:#fff}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
 body.hasCard .legend{bottom:178px}
 [hidden]{display:none!important}
+.pin.nwk,.pin.nwk.nx,.pin.nwk.nx.now{width:24px;height:24px;border:2px solid #fff;background:conic-gradient(#ff3ea5 0 25%,#ffffff 0 50%,#ff3ea5 0 75%,#ffffff 0)!important;box-shadow:0 0 0 2px #ff3ea5,0 0 10px 2px rgba(255,62,165,.7);animation:rot 1.3s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 .legend .chip{opacity:1}.legend .chip.off{opacity:.35}.legend .chip.info{cursor:default}
 #msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;background:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;max-width:90vw;text-align:center}
 </style></head><body>
@@ -135,7 +137,7 @@ async function start(){
   const drawPage=(fit)=>{gOv.forEach(o=>o.setMap(null));gOv=[];const ch=$('chips').querySelector('[data-k="갈곳"]'),vis=!ch||ch.classList.contains('on');const bb=new K.LatLngBounds();
     SALL.slice(pg*PG,pg*PG+PG).forEach((x,j)=>{const i=pg*PG+j,pos=LL(x.y,x.x),el=document.createElement('div'),c=CATC(x);
       const nw=!!x.n;
-      el.className='pin gd'+(nw?' spark':'')+(i<1?' nx':'')+(i===0?' now':'');el.style.background=nw?'#ff2d2d':c;el.style.setProperty('--c',c);el.title='갈 곳 '+(i+1);
+      el.className='pin gd'+(nw?' nwk':'')+(i<1?' nx':'')+(i===0?' now':'');if(!nw)el.style.background=c;el.style.setProperty('--c',c);el.title='갈 곳 '+(i+1);
       el.onclick=e=>{e.stopPropagation();if(mode)return;ci=i;window.IMCARD&&window.IMCARD();openPop(x,'갈 곳 '+(i+1),pos)};
       const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:nw?28:i<1?30:20,map:(vis&&!HID.has(x.c))?map:null});ov.c=x.c;gOv.push(ov);bb.extend(pos);if(fit===false){bounds.extend(pos);nb++}});
     GR.갈곳=(GR.갈곳L||[]).concat(gOv);
@@ -143,7 +145,7 @@ async function start(){
   window.IMREDRAW=()=>{drawPage('keep');window.IMCARD&&window.IMCARD()};
   // 아래 칩: 눌러서 종류별로 켜고 끄기
   // 아래 범례: 색이 뭔지 + 눌러서 그 색만 숨기기/보이기
-  const LG=[['n','💓 이번 주 새','#ff2d2d',SALL.filter(x=>x.n).length],[1,'거의 확실','#ff4d2e'],[2,'의심','#ffb300'],[3,'시장 매물','#2f8cff'],[0,'내 매물·접수','#8b5cf6'],['d','다녀온 곳','#9aa6b6',(D.d||[]).length]]
+  const LG=[['n','🌀 이번 주 새','#ff3ea5',SALL.filter(x=>x.n).length],[1,'거의 확실','#ff4d2e'],[2,'의심','#ffb300'],[3,'시장 매물','#2f8cff'],[0,'내 매물·접수','#8b5cf6'],['d','다녀온 곳','#9aa6b6',(D.d||[]).length]]
     .map(r=>r.length>3?r:r.concat([SALL.filter(x=>x.c===r[0]).length]));
   $('chips').innerHTML=LG.filter(r=>r[0]==='n'||r[3]).map(([k,l,c,n])=>`<button class="chip${k==='n'?' info':''}" data-k="${k}" style="--c:${c}"><i></i>${l} ${n.toLocaleString()}</button>`).join('');
   $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.classList.contains('info'))return;const k=b.dataset.k;const off=!b.classList.contains('off');b.classList.toggle('off',off);
@@ -153,7 +155,7 @@ async function start(){
   const updCard=()=>{const c=$('nowc');if(!SALL.length){c.hidden=true;document.body.classList.remove('hasCard');return}
     const x=SALL[ci],q=encodeURIComponent(x.a);
     const from=ME||D.st,dk=from?kmOf(from,x):null;
-    const info=[x.n?'💓 이번 주 새':'',['내 매물','거의 확실','의심','시장 매물'][x.c]||'',x.i||''].filter(Boolean).join(' · ');
+    const info=[x.n?'🌀 이번 주 새':'',['내 매물','거의 확실','의심','시장 매물'][x.c]||'',x.i||''].filter(Boolean).join(' · ');
     c.innerHTML=`<div class="t">${ci===0?'🚩 지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}<span class="sp"></span>${dk!=null?`<span style="color:#1d4ea0">${ME?'내 위치에서 ':''}${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
       <div class="a" id="ncA">${esc(x.a)}</div><div class="i">${esc(info)}</div>
       <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a>${x.t?`<a class="call" href="tel:${esc(x.t.replace(/[^0-9]/g,''))}">📞 전화</a>`:''}<button class="nx2" id="ncN">다음 ›</button></div>`;
