@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .nowc .r .go{background:#0064ff;color:#fff}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
 body.hasCard .legend{bottom:240px}
 [hidden]{display:none!important}
-.regs{position:absolute;z-index:11;left:10px;right:150px;top:58px;display:flex;flex-direction:column;gap:6px}
+.cap{visibility:hidden}.regs .rg{white-space:nowrap}.regs{position:absolute;z-index:11;left:10px;right:150px;top:10px;display:flex;flex-direction:column;gap:6px}
 .rrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rrow::-webkit-scrollbar{display:none}
 .rg.sm{font-size:14px;padding:6px 10px;flex:none;white-space:nowrap}
 .rg{all:unset;cursor:pointer;background:rgba(14,22,34,.9);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:9px 14px;font-size:16px;font-weight:800}
@@ -169,14 +169,14 @@ async function start(){
   const near0=(arr,st)=>{const left=arr.slice(),out=[];let p=st||ME||D.st||left[0];while(left.length){let bi=0,bd=1e18;for(let i=0;i<left.length;i++){const d=(left[i].y-p.y)**2+((left[i].x-p.x)*.8)**2;if(d<bd){bd=d;bi=i}}p=left.splice(bi,1)[0];out.push(p)}return out};
   // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 이번 주 새 먼저 그다음 가까운 순
   const emdOf=x=>(x.a||'').split(' ')[1]||'';
-  let REG=(SALL[0]&&SALL[0].g)||GUNS[0]||'',EMD='';
+  let REG=(SALL[0]&&SALL[0].g)||GUNS[0]||'',EMD='',GOPEN=false;
   const pick=()=>{const arr=SALL0.filter(x=>x.g===REG&&(!EMD||emdOf(x)===EMD));SALL=near0(arr.filter(x=>x.n)).concat(near0(arr.filter(x=>!x.n),arr.filter(x=>x.n).slice(-1)[0]));ci=0};
   const mkRegs=()=>{const inG=SALL0.filter(x=>x.g===REG),emds=[...new Set(inG.map(emdOf))].filter(Boolean).map(e=>[e,inG.filter(x=>emdOf(x)===e).length]).sort((a,b)=>b[1]-a[1]);
-    $('regs').innerHTML=`<div class="rrow">${GUNS.map(g=>`<button class="rg${REG===g?' on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`
+    $('regs').innerHTML=`<div class="rrow"><button class="rg on" data-tog="1">${esc(REG)} ${GOPEN?'▲':'▼'}</button></div>`+(GOPEN?`<div class="rrow">${GUNS.map(g=>`<button class="rg${REG===g?' on':''}" data-g="${esc(g)}">${esc(g)} ${SALL0.filter(x=>x.g===g).length}</button>`).join('')}</div>`:'')
       +`<div class="rrow emd"><button class="rg sm${!EMD?' on':''}" data-e="">전체 ${inG.length}</button>${emds.map(([e,n])=>`<button class="rg sm${EMD===e?' on':''}" data-e="${esc(e)}">${esc(e)} ${n}</button>`).join('')}</div>`;
     $('regs').hidden=!GUNS.length};
   const apply=fit=>{pick();mkRegs();mkChips();drawPage(fit);window.IMCARD&&window.IMCARD();pop.setMap(null);$('cap').textContent=REG+(EMD?' '+EMD:'')+` · 갈 곳 ${SALL.length.toLocaleString()}곳`};
-  $('regs').onclick=e=>{const b=e.target.closest('.rg');if(!b)return;if(b.dataset.g!=null){REG=b.dataset.g;EMD=''}else EMD=b.dataset.e;apply(true)};
+  $('regs').onclick=e=>{const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}GOPEN=false;if(b.dataset.g!=null){REG=b.dataset.g;EMD=''}else EMD=b.dataset.e;apply(true)};
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
   const updCard=()=>{const c=$('nowc');if(!SALL.length){c.hidden=true;document.body.classList.remove('hasCard');return}
     const x=SALL[ci],q=encodeURIComponent(x.a);
