@@ -1,113 +1,58 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>임장 통합지도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR','Malgun Gothic',sans-serif}
-#map{position:absolute;inset:0}
-.bar{position:absolute;z-index:10;left:10px;right:10px;top:10px;display:flex;gap:6px;align-items:center;pointer-events:none}
-.bar>*{pointer-events:auto}
-.cap{background:rgba(14,22,34,.88);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn{all:unset;cursor:pointer;background:#fff;color:#14202e;border-radius:10px;padding:9px 11px;font-size:14px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap}
-.btn.on{background:#ef6a1c;color:#fff}
-.tools{position:absolute;z-index:10;right:10px;top:58px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.pin{width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:800 12px/23px system-ui;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.6);cursor:pointer}
-.pin.big{width:34px;height:34px;line-height:29px;font-size:14px;box-shadow:0 0 0 4px rgba(239,106,28,.45),0 1px 6px rgba(0,0,0,.6)}
-.pin.fin{background:#1b2430!important;border-color:var(--c);width:16px;height:16px;border-width:3px;font-size:0;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 8px 2px var(--c)}
-.pin.gd{width:16px;height:16px;font-size:0;border-width:2px}
-.spark{animation:sk 1.2s ease-out infinite}
-@keyframes sk{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,45,45,.85)}12%{transform:scale(1.45)}24%{transform:scale(1)}36%{transform:scale(1.35);box-shadow:0 0 0 6px rgba(255,45,45,.35)}55%{transform:scale(1);box-shadow:0 0 0 12px rgba(255,45,45,0)}100%{transform:scale(1)}}
-.star{font-size:24px;line-height:1;cursor:pointer;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ff4d2e);animation:spin 2.2s linear infinite;user-select:none}
-.pin.gd.star{width:auto;height:auto;background:none!important;border:0;box-shadow:none;font-size:24px}
-@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-.sp1{width:14px;height:14px;border-radius:50%;background:#ff4d2e;border:2px solid #fff;cursor:pointer}
-.pin.nx{width:22px;height:22px;font-size:0;border:4px solid #ef6a1c;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.6)}.pin.nx.now{width:28px;height:28px;border-width:5px;animation:pl 1.4s infinite}
-@keyframes pl{0%{box-shadow:0 0 0 2px #fff,0 0 0 0 rgba(239,106,28,.7)}100%{box-shadow:0 0 0 2px #fff,0 0 0 16px rgba(239,106,28,0)}}
-.pin.st{width:16px;height:16px;border-radius:4px;transform:rotate(45deg);font-size:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;font-family:"Pretendard Variable",Pretendard,'Noto Sans KR',system-ui,sans-serif;letter-spacing:-.01em;color:#101b2c;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+#map{position:absolute;inset:0}.bar,#chips{display:none!important}
+.ic{width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid #ef6a1c!important;outline-offset:2px}
+/* 위 버튼 */
+.regs{position:absolute;z-index:11;left:10px;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}.regs button{pointer-events:auto}
+.rrow{display:flex;gap:6px}#row1{align-items:stretch}#gunRow{display:flex;gap:6px;flex:1}
+.btn,.rg{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:0 10px;border-radius:12px;background:#fff;color:#101b2c;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.btn.on{background:#ef6a1c;color:#fff}#qBack{background:#10284a;color:#fff;position:absolute;left:10px;top:10px;z-index:12}#row1 #qBack{position:static}#row1 #meBtn{color:#cf2020;padding:0 12px;font-size:17px}
+.tools{position:absolute;right:10px;top:10px;z-index:10;display:flex;gap:6px}#row1 .tools{position:static}
+.rg.on{flex:1;justify-content:space-between;background:#10284a;color:#fff;font-size:16px;overflow:hidden}
+#gunList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-right:44px}.rg.sm{justify-content:flex-start;flex:none;background:#10284a;color:#fff;font-size:15px}.rg.sm.on{background:#fff;color:#10284a}.rg.sm i{flex:none;width:20px;height:20px;border:2px solid currentColor;border-radius:6px;font:900 13px/16px system-ui;text-align:center}.rg.sm small{margin-left:auto;font-size:14px;font-weight:500;opacity:.8}
+.qn{align-self:center;background:#10284a;color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px;white-space:nowrap}
+/* 색 구분 칸: 임장 퀘스트와 같은 모양 */
+#prio{display:flex;gap:6px;margin:6px 44px 0 2px}
+#prio button{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;position:relative;flex:1 1 0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--c);border-radius:11px;background:rgba(13,24,40,.92);color:#c4d0df;font-size:13px;font-weight:700;line-height:1.3;letter-spacing:-.06em;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+#prio span{display:flex;align-items:center;gap:2px;font-size:15px;font-weight:800;letter-spacing:-.04em}#prio i{width:14px;height:14px;border:1.5px solid currentColor;border-radius:4px;font:900 10px/11px system-ui;text-align:center}
+#prio em{position:absolute;left:-4px;top:-9px;min-width:19px;height:19px;border-radius:10px;background:#0b1522;border:1.5px solid #fff;color:#fff;font:800 12px/16px system-ui;text-align:center}#prio [aria-checked=true]{background:var(--c);color:var(--t)}
+#msg{position:absolute;left:50%;top:132px;transform:translateX(-50%);z-index:20;background:#0d1726;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:16px;font-weight:600;width:max-content;max-width:min(92vw,400px);text-align:center}
+/* 점 */
+.pin{width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:800 12px/23px system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer}.pin.gd{width:17px;height:17px;border-width:2px;font-size:0}
+.pin.fin{width:16px;height:16px;font-size:0}.pin.st{width:16px;height:16px;border-radius:4px;transform:rotate(45deg);font-size:0}
+.pin.nwk{position:relative;width:28px;height:28px;background:rgba(0,229,255,.18)!important;border:5px solid rgba(255,255,255,.25);border-top-color:#00e5ff;border-right-color:#00e5ff;box-shadow:0 0 10px 2px rgba(0,229,255,.55);animation:rot .9s linear infinite}.pin.nwk::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#00e5ff}@keyframes rot{to{transform:rotate(360deg)}}
+.pin.sel{width:28px;height:28px;outline:5px solid #ef6a1c;outline-offset:0;border-width:4px}
 .me{width:22px;height:22px;border-radius:50%;background:#ff1f1f;border:3px solid #fff;box-shadow:0 0 0 8px rgba(255,31,31,.3),0 1px 6px rgba(0,0,0,.6);pointer-events:none}
-.pop{position:relative;background:#fff;color:#14202e;border-radius:12px;padding:10px 12px;min-width:220px;max-width:280px;box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:13px;line-height:1.45;margin-bottom:22px}
-.pop b{font-size:15px;display:block;padding-right:22px}.pop .x{all:unset;cursor:pointer;position:absolute;right:8px;top:6px;font-size:18px;color:#5b6878}
-.pop .r{display:flex;gap:6px;margin-top:8px}.pop a{flex:1;text-align:center;padding:9px 4px;border-radius:8px;font-weight:800;text-decoration:none;font-size:13px}
-.legend{position:absolute;z-index:10;left:10px;bottom:20px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
-.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:rgba(14,22,34,.88);border:2px solid var(--c);color:#fff;font-size:13px;font-weight:800;opacity:.45}
-.chip.on{opacity:1}.chip i{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
-.mlab{background:#fff;border:2px solid #ef6a1c;border-radius:8px;padding:3px 8px;font:800 13px system-ui;color:#111;white-space:nowrap;pointer-events:none}
-.mk{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
-.panel{position:absolute;z-index:30;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;background:#fff;color:#14202e;border-radius:16px 16px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.35);padding:12px 14px 18px;font-size:14px}
-.panel[hidden]{display:none}.panel h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}.panel h3 .sp{flex:1}
-.panel .close{all:unset;cursor:pointer;font-size:22px;color:#5b6878;padding:0 6px}
-.fg{margin:10px 0}.fg>label{display:block;font-size:12px;font-weight:800;color:#5b6878;margin-bottom:5px}
-.tg{display:flex;flex-wrap:wrap;gap:6px}.tg button{all:unset;cursor:pointer;padding:7px 11px;border-radius:999px;border:2px solid var(--c,#c9d2dc);font-weight:700;font-size:13px;display:inline-flex;gap:5px;align-items:center;opacity:.45}
-.tg button.on{opacity:1;background:color-mix(in srgb,var(--c,#2f8cff) 14%,#fff)}.tg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.panel input,.panel select{font:inherit;padding:8px 10px;border:1px solid #c9d2dc;border-radius:8px;min-width:0}
-.rng{display:flex;gap:6px;align-items:center}.rng input{width:90px}
-.li{display:flex;gap:10px;padding:10px 2px;border-top:1px solid #e3e8ee;cursor:pointer;align-items:flex-start}.li i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--c)}
-.li .a{font-weight:800}.li .s{color:#5b6878;font-size:13px}.li .d{margin-left:auto;flex:none;font-weight:800;color:#1d4ea0}
-.pop .tag{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:12px;font-weight:800;margin:4px 4px 0 0}
-.pop .m{color:#5b6878;font-size:12px;margin-top:4px;max-height:5.8em;overflow:auto}
-.nowc{position:absolute;z-index:25;left:8px;right:8px;bottom:8px;background:#fff;color:#14202e;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.45);padding:12px 14px;font-size:16px}
-.nowc[hidden]{display:none}.nowc .t{font-size:13px;font-weight:800;color:#ef6a1c;display:flex;gap:8px;align-items:center}.nowc .t .sp{flex:1}
-.nowc .nb{display:inline-block;background:#00a8c6;color:#fff;font-size:13px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
-.nowc .a{font-size:22px;font-weight:800;margin:2px 0 2px;line-height:1.25;cursor:pointer}.nowc .i{font-size:15px;color:#46566b;min-height:20px}
-.nowc .r{display:flex;gap:8px;margin-top:10px}.nowc .r a,.nowc .r button{all:unset;cursor:pointer;flex:1;text-align:center;min-height:50px;line-height:50px;border-radius:12px;font-weight:800;font-size:18px}
-.nowc .r.rs{gap:6px}.nowc .r .rk{background:var(--k);color:#fff;font-size:17px}
-.nowc .hint{font-size:12px;color:#5b6878;margin-top:6px;text-align:center}
-.nowc .r .go{background:#0064ff;color:#fff;font-size:clamp(15px,4.3vw,17px);white-space:nowrap}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
-body.hasCard .legend{bottom:240px}
-[hidden]{display:none!important}
-.cap{visibility:hidden}.regs .rg{white-space:nowrap}.regs{right:10px!important}.bar{display:none!important}
-#row1{align-items:center;gap:8px;overflow:visible}#gunRow{display:flex;gap:6px;align-items:center}#row1 #meBtn{pointer-events:auto;padding:12px 14px;font-size:15px}
-.srch{max-width:none!important;align-items:stretch}.srch .tools{position:static!important;display:flex!important;flex-direction:row!important;gap:6px;margin:0!important;top:auto!important;right:auto!important}.srch .tools .btn{padding:10px 10px;font-size:14px}
-.srch{position:absolute;z-index:26;left:8px;right:8px;display:none!important}.srch.open{display:flex!important}body.srchOpen .legend{display:none!important}
-#row1 .tools{position:static!important;display:flex!important;flex-direction:row!important;gap:6px;margin:0!important}#row1 .tools .btn{padding:10px 10px;font-size:14px}#row1 #meBtn{padding:9px 11px!important;font-size:18px!important}
-.nowc .ar{display:flex;gap:8px;align-items:center}.nowc .ar .a{flex:1;min-width:0}.nowc .fnd{all:unset;cursor:pointer;flex:none;border:2px solid #cfd6df;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:800;color:#14202e}
-.nowc .r .chk{background:#7a5cc7;color:#fff;font-size:clamp(14px,4vw,16px)!important;letter-spacing:-.03em;line-height:1.2!important;display:flex!important;align-items:center;justify-content:center;flex:1.3!important}.nowc .r .chk.on{background:#5b3fb0}.nowc .r.rs[hidden]{display:none}
-.legend{flex-wrap:nowrap!important;max-width:calc(100% - 20px)!important}.legend .chip{white-space:nowrap}#gunList{flex-wrap:wrap}.srch{display:flex;gap:6px;max-width:330px}.srch input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #f07020;background:rgba(14,22,34,.9);color:#fff}.srch input::placeholder{color:#b8c2cf}.srch button{flex:none;width:46px;border-radius:12px;border:0;background:rgba(14,22,34,.9);color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}.qn{white-space:nowrap;align-self:center;background:rgba(14,22,34,.9);color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px}.regs{position:absolute;z-index:11;left:10px;right:150px;top:10px;display:flex;flex-direction:column;gap:6px}
-.rrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rrow::-webkit-scrollbar{display:none}
-.rg.sm{font-size:14px;padding:6px 10px;flex:none;white-space:nowrap}
-.rg{all:unset;cursor:pointer;background:rgba(14,22,34,.9);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:9px 14px;font-size:16px;font-weight:800}
-.rg.on{background:#ef6a1c;border-color:#ef6a1c}
-.pin.nwk,.pin.nwk.nx,.pin.nwk.nx.now{width:28px;height:28px;border-radius:50%;background:rgba(0,229,255,.18)!important;border:5px solid rgba(255,255,255,.25);border-top-color:#00e5ff;border-right-color:#00e5ff;box-shadow:0 0 10px 2px rgba(0,229,255,.55);animation:rot .9s linear infinite}
-.pin.nwk::after{content:'';position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#00e5ff}
-.pin.nwk{position:relative}
-@keyframes rot{to{transform:rotate(360deg)}}
-.legend .chip{opacity:1}.legend .chip.off{opacity:.35}.legend .chip.info{cursor:default}
-#msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;background:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;max-width:90vw;text-align:center}
-#qBack{position:absolute;z-index:12;left:10px;top:10px}@media (max-width:420px){#row1{gap:5px!important}#row1 #qBack{padding:9px 8px!important;font-size:14px!important}#row1 .tools{gap:4px!important}#row1 .tools .btn{padding:10px 7px!important;font-size:13px!important}#row1 #meBtn{padding:8px 8px!important}#row1 .rg{padding:9px 10px!important}}#row1 #qBack{position:static;pointer-events:auto;padding:9px 11px!important;font-size:15px!important;font-weight:800;white-space:nowrap;background:#7a5cc7!important;border-color:#7a5cc7!important;color:#fff!important}
-/* 12/15 우선순위 체크 줄 (대표님 그림): 맨 위 버튼 바로 아래, 색 = 우선순위 */
-#prio{display:flex;gap:5px;margin-right:38px}
-#prio button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1 1 0;min-width:0;min-height:50px;padding:5px 3px 4px;border-radius:10px;background:var(--c);color:var(--t);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);text-align:center;white-space:nowrap;font-weight:800;font-size:14px;line-height:1.3;letter-spacing:-.04em}
-#prio button span{display:flex;align-items:center;justify-content:center;gap:4px}
-#prio button i{flex:none;width:17px;height:17px;border-radius:4px;background:#fff;color:#14202e;font:900 14px/17px system-ui;text-align:center}
-#prio button em{position:absolute;left:-5px;top:-7px;min-width:19px;height:19px;border-radius:10px;background:#14202e;color:#fff;border:1.5px solid #fff;font:800 12px/16px system-ui;letter-spacing:0}
-#prio button[aria-checked=false]{background:rgba(14,22,34,.88);color:#fff;border-color:var(--c)}
-#prio button[aria-checked=false] i{background:transparent;box-shadow:inset 0 0 0 2px #fff}
-#prio button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#chips{display:none!important}#msg{top:128px!important}#regs{pointer-events:none}#regs button{pointer-events:auto}
-.nowc .cb{display:inline-block;background:var(--c);color:var(--t);font-size:14px;font-weight:800;border-radius:6px;padding:1px 8px;margin-right:6px}
-.rg.sm i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:6px;border-radius:5px;background:#fff;color:#14202e;border:1.5px solid #9aa6b6;box-sizing:border-box;font-style:normal;font-size:15px;font-weight:900;line-height:1}.rg.sm{display:inline-flex;align-items:center;border-width:2px;box-sizing:border-box;min-height:40px}#row1 .rg.mm{font-size:14px!important;padding:10px 6px!important;letter-spacing:-.04em}
-.nowc .r{margin-top:8px}.nowc .r a,.nowc .r button{min-width:0;min-height:48px;line-height:48px;white-space:nowrap;font-size:16px;box-sizing:border-box}.nowc .r .go{flex:1.15}.nowc .r .w{border:2px solid #cfd6df;line-height:44px;color:#14202e}
-.nowc .r .rk{background:#fff;color:var(--k);border:2px solid var(--k);line-height:44px;font-size:16px}.nowc .r .rk:active{background:var(--k);color:#fff}.nowc .r .chk{font-size:16px!important}.nowc .r button:focus-visible,.nowc .r a:focus-visible{outline:3px solid #ef6a1c}
-.pin.sel{outline:4px solid #ef6a1c;outline-offset:2px}
-.undo{position:absolute;z-index:26;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#14202e;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;font-size:16px;font-weight:700}.undo[hidden]{display:none}.undo button{all:unset;cursor:pointer;flex:none;background:#fff;color:#14202e;border-radius:9px;padding:9px 14px;font-weight:800}
+.mlab{background:#fff;border:2px solid #ef6a1c;border-radius:8px;padding:3px 8px;font-size:14px;font-weight:700;color:#101b2c;white-space:nowrap;pointer-events:none}.mk{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+/* 아래 카드: 임장 퀘스트 카드와 같은 모양 */
+.nowc{position:absolute;z-index:25;left:8px;right:8px;bottom:8px;max-width:560px;margin:auto;background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.45);padding:13px 14px 14px}
+.nowc .t{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#b8480a}.nowc .t .km{color:#1c4fc4}
+.nowc .ar{display:flex;gap:8px;align-items:center}.nowc .a{flex:1;font-size:21px;font-weight:800;line-height:1.25;letter-spacing:-.04em;cursor:pointer}.nowc .i{font-size:15px;color:#56657a;margin-top:4px;line-height:1.5}
+.cb{display:inline-block;background:var(--c);color:var(--t);border-radius:7px;padding:1px 8px;margin-right:7px;font-size:14px;font-weight:700}
+.nowc .r{display:flex;gap:6px;margin-top:8px}.nowc .r>*,.nowc .fnd{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border-radius:12px;border:1px solid #d9e0e8;background:#fff;color:#101b2c;font-size:16px;font-weight:700;white-space:nowrap;letter-spacing:-.03em}.nowc .fnd{flex:none;width:46px;min-height:44px}
+.nowc .r .go{flex:1.2;background:#0064ff;border-color:#0064ff;color:#fff}.nowc .rk{border:2px solid color-mix(in srgb,var(--k) 70%,#fff)!important;background:color-mix(in srgb,var(--k) 9%,#fff)!important}.nowc .rk:active{background:var(--k)!important;color:#fff!important}
+.nowc .chk{flex:1.5!important;color:#b8480a!important;border-color:#f4b48c!important;background:#fef0e7!important}.nowc .nx2{background:#1c4fc4!important;border-color:#1c4fc4!important;color:#fff!important}.nowc .pv{flex:.45!important;font-size:20px!important}
+.srch{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:none;gap:6px}.srch.open{display:flex}.srch input{flex:1;font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-radius:12px;border:2px solid #1c4fc4;background:#fff;color:#101b2c}.srch button{width:50px;border-radius:12px;border:0;background:#10284a;color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}
+.undo{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d1726;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:16px;font-weight:700}.undo button{all:unset;cursor:pointer;flex:none;background:#fff;color:#101b2c;border-radius:10px;padding:10px 14px;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:480px){#row1 .btn{padding:0 9px}#row1 .tools .ic{display:none}}#row1{flex-wrap:wrap}#gunRow{min-width:96px}.tools:has(#finBtn:not([hidden])) .btn[data-m]:not(.on){display:none}
 </style></head><body>
+<svg hidden aria-hidden="true"><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="m12 3 7 17-7-3.5L5 20z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></symbol><symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.500v3A3 3 0 0 1 18 21 15 15 0 0 1 3 6a3 3 0 0 1 3.500-3z"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-dir" viewBox="0 0 24 24"><path d="M3 6.500h6l2 2.500h10v10H3z"/></symbol><symbol id="i-tab" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.500"/><path d="M3 10h18M9 10v9"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-rul" viewBox="0 0 24 24"><path d="M3 15 15 3l6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2"/></symbol><symbol id="i-area" viewBox="0 0 24 24"><path d="M4 7 17 4l3 12-11 4z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/></symbol></svg>
 <div id="map"></div>
 <button class="btn" id="qBack" aria-label="임장 퀘스트로 돌아가기">‹ 퀘스트</button>
 <div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="meBtn">📍 내 위치</button></div>
-<div class="tools"><button class="btn" data-m="dist">📏 거리</button><button class="btn" data-m="area">⬛ 면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
+<div class="tools"><button class="btn" data-m="dist"><svg class="ic" aria-hidden="true"><use href="#i-rul"/></svg>거리</button><button class="btn" data-m="area"><svg class="ic" aria-hidden="true"><use href="#i-area"/></svg>면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
 <div class="regs" id="regs" hidden></div>
 <div class="legend" id="chips"></div>
 <div id="msg" hidden></div>
 <div class="nowc" id="nowc" hidden></div>
 <div class="undo" id="undo" role="status" hidden><span></span><button>되돌리기</button></div>
-<div class="panel" id="fp" hidden><h3>🔍 매물 필터<span class="sp"></span><span id="fCnt" style="font-size:13px;color:#5b6878"></span><button class="close" data-x="fp">×</button></h3>
- <div class="fg"><label>종류</label><div class="tg" id="fCat"></div></div>
- <div class="fg"><label>구분</label><div class="tg" id="fGb"></div></div>
- <div class="fg"><label>지역</label><select id="fGun"><option value="">전체</option></select></div>
- <div class="fg"><label>연면적 (평)</label><div class="rng"><input id="fMin" inputmode="numeric" placeholder="최소"> ~ <input id="fMax" inputmode="numeric" placeholder="최대"></div></div>
- <div class="fg"><label>검색 (주소·회사·메모)</label><input id="fQ" style="width:100%" placeholder="예: 금왕 / 수태리 / 폐업"></div>
-</div>
-<div class="panel" id="lp" hidden><h3><span id="lTit">가까운 순</span><span class="sp"></span><button class="close" data-x="lp">×</button></h3><div id="lBody"></div></div>
 <script>
 // 12/15: 퀘스트로 갈 때 안드로이드는 브라우저가 아니라 Claude 앱의 임장 퀘스트로 엶 (앱이 없으면 브라우저)
 window.QURL='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz';/* 12/15 2차: 퀘스트를 크롬에서 열었으면(ap=0) 앱을 부르지 않고 이 지도 탭을 닫아 보던 퀘스트 탭으로 돌아감. 고른 주소도 같이 보냄 */
@@ -128,6 +73,7 @@ if(/Android/i.test(navigator.userAgent)){/* 12/15: 주소로 열면 Claude 앱 �
 // 카카오 JavaScript 키 (https://smski52026.github.io 도메인에서만 작동)
 const KAKAO_KEY='f066c2f237a991563baeb0beaeb49a91';
 const $=id=>document.getElementById(id);
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(t,ms)=>{const m=$('msg');m.textContent=t;m.hidden=!t;clearTimeout(say.h);if(t&&ms)say.h=setTimeout(()=>m.hidden=true,ms)};
 const COL={공실:'#1fc46e',사용중:'#ff4d4d',거래완료:'#ffb300',못봄:'#9aa6b6',패스:'#9aa6b6',기존매물:'#8b5cf6',접수:'#8b5cf6'};
@@ -189,7 +135,9 @@ async function start(){
   // 12/15 우선순위: 1 이번 주 새 → 2 거의 확실 → 3 의심 → 4 시장 매물 (내 매물은 들어왔을 때만 5). 줄 순서도 1→5 번호대로 (12/15 대표님)
   const PR=[{k:'n',n:'이번 주 새',c:'#00d5ee',t:'#14202e',r:1},{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2f6bff',t:'#fff',r:4},{k:'o',n:'내 매물',c:'#8b5cf6',t:'#fff',r:5}];
   const PK=Object.fromEntries(PR.map(p=>[p.k,p])),kOf=x=>x.n?'n':x.c===1?'a':x.c===2?'b':x.c===0?'o':'m',rkOf=x=>PK[kOf(x)].r;
-  const HID=new Set();try{const h=JSON.parse(localStorage.getItem('im-prio')||'[]');if(Array.isArray(h))h.forEach(k=>PK[k]&&HID.add(k))}catch(e){}
+  /* 12/15 크래시아웃: 구분 체크는 퀘스트(D.hd)를 그대로 따름. 지도에서 바꾼 건 퀘스트 체크가 그대로인 동안만 기억. PIN: 퀘스트에서 보던 곳(D.cu)을 첫 '지금 갈 곳'으로 */
+  const HK=(D.hd||[]).slice().sort().join(),HID=new Set((D.hd||[]).filter(k=>PK[k]));let PIN=D.cu||'';try{const o=JSON.parse(localStorage.getItem('im-prio2')||'null');if(o&&o.q===HK&&Array.isArray(o.h)){HID.clear();o.h.forEach(k=>PK[k]&&HID.add(k))}}catch(e){}
+  const saveHid=()=>{try{localStorage.setItem('im-prio2',JSON.stringify({q:HK,h:[...HID]}))}catch(e){}};
   if(HID.size>=PR.length)HID.clear();const onOf=x=>!HID.has(kOf(x));let ci=0;const DSIG=location.hash.length+'.'+location.hash.slice(-24);let DONE=[];try{const o=JSON.parse(localStorage.getItem('im-done')||'null');if(o&&o.k===DSIG&&Array.isArray(o.a))DONE=o.a}catch(e){}
   const keepDone=()=>{try{localStorage.setItem('im-done',JSON.stringify({k:DSIG,a:DONE}))}catch(e){}};const SALL0=(D.s||[]).filter(x=>!DONE.includes(x.a));let SALL=SALL0.filter(x=>!x.e);const PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
   {
@@ -200,7 +148,7 @@ async function start(){
     SALL.slice(pg*PG,pg*PG+PG).forEach((x,j)=>{const i=pg*PG+j,pos=LL(x.y,x.x),el=document.createElement('div'),pc=PK[kOf(x)].c;
       const nw=!!x.n;
       el.className='pin gd'+(nw?' nwk':'')+(i<1?' nx':'')+(i===0?' now':'');if(!nw)el.style.background=pc;el.style.setProperty('--c',pc);el.title='갈 곳 '+(i+1);
-      el.onclick=e=>{e.stopPropagation();if(mode)return;ci=i;pop.setMap(null);window.IMCARD&&window.IMCARD()};
+      el.onclick=e=>{e.stopPropagation();if(mode)return;PIN='';ci=i;pop.setMap(null);window.IMCARD&&window.IMCARD()};
       const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:i<1?30:28-rkOf(x),map:vis?map:null});gOv.push(ov);bb.extend(pos);if(fit===false){bounds.extend(pos);nb++}});
     GR.갈곳=(GR.갈곳L||[]).concat(gOv);
     if(fit===true&&gOv.length)map.setBounds(bb,130,60,60,60)};
@@ -215,7 +163,8 @@ async function start(){
   const near0=(arr,st)=>{const left=arr.slice(),out=[];let p=st||ME||D.st||left[0];while(left.length){let bi=0,bd=1e18;for(let i=0;i<left.length;i++){const d=(left[i].y-p.y)**2+((left[i].x-p.x)*.8)**2;if(d<bd){bd=d;bi=i}}p=left.splice(bi,1)[0];out.push(p)}return out};
   // 우선순위 순서: 서 있는 자리(150m 안)는 먼저, 그다음 2km 안에서는 순위 높은 색부터(같은 색은 가까운 순), 2km 안에 없으면 가장 가까운 곳
   const NEARKM=2,HEREKM=.15;
-  const byPrio=(arr,st)=>{const left=arr.slice(),out=[];let p=st||ME||D.st||left[0],here=!st&&!!ME;while(left.length){let bi=0,bk=1e18;
+  const jn=x=>{const m=String(x.a).match(/(산)?\s*(\d+)(?:-(\d+))?$/);return m?(m[1]?1e5:0)+(+m[2])*1000+(+(m[3]||0)):9e9};
+  const byPrio=(arr,st)=>{const left=arr.slice().sort((a,b)=>a.y-b.y||a.x-b.x||rkOf(a)-rkOf(b)||jn(a)-jn(b)),out=[];let p=st||ME||D.st||left[0],here=!st&&!!ME;while(left.length){let bi=0,bk=1e18;
     for(let i=0;i<left.length;i++){const dy=(left[i].y-p.y)*111,dx=(left[i].x-p.x)*89,q=Math.sqrt(dy*dy+dx*dx),k=here&&q<=HEREKM?q:q<=NEARKM?rkOf(left[i])*1e3+q:1e6+q;if(k<bk){bk=k;bi=i}}here=false;p=left.splice(bi,1)[0];out.push(p)}return out};
   // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 이번 주 새 먼저 그다음 가까운 순
   const emdOf=x=>(x.a||'').split(' ')[1]||'';
@@ -226,21 +175,21 @@ async function start(){
   const regTx=()=>{const a=GUNS.filter(g=>REGS.has(g));return a.length>1?a[0]+'+'+(a.length-1):a[0]||''};
   const qOk=x=>{const q=EMD.replace(/\s+/g,' ').trim();if(!q)return true;const a=(x.a||'').replace(/\s+/g,'');return q.split(' ').every(w=>a.includes(w))};
   const pick=()=>{const find=!!EMD.trim(),arr=SALL0.filter(x=>REGS.has(x.g)&&qOk(x)&&(find||onOf(x)));/* 주소를 찾을 때는 체크를 꺼 둔 색도 찾아 줌 */
-    if(D.nf){const h=near0(arr.filter(x=>x.n));SALL=h.concat(byPrio(arr.filter(x=>!x.n),h[h.length-1]))}else SALL=byPrio(arr);ci=0};/* 퀘스트에서 '새 먼저'를 켜면(nf=1) 거리와 상관없이 새 매물부터 */
+    SALL=byPrio(arr);ci=0;if(PIN&&!find){const i=SALL.findIndex(x=>x.a===PIN);if(i>0)SALL.unshift(SALL.splice(i,1)[0])}};
   const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
     if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="row1"><span id="gunRow"></span></div><div class="rrow" id="gunList"></div><div id="prio" role="group" aria-label="우선순위 체크"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소 찾기" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
       /* 12/14 대표님 배치: 내 위치는 지역 버튼 옆, 거리·면적은 검색칸 옆 */
-      $('meBtn').textContent='📍';$('meBtn').setAttribute('aria-label','내 위치');$('row1').insertBefore($('qBack'),$('row1').firstChild);$('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('row1').appendChild(tl);document.body.appendChild($('regs').querySelector('.srch'));
+      $('meBtn').innerHTML=ic('pin');$('meBtn').setAttribute('aria-label','내 위치');$('row1').insertBefore($('qBack'),$('row1').firstChild);$('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('row1').appendChild(tl);document.body.appendChild($('regs').querySelector('.srch'));
       let tm=null;$('qIn').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{EMD=$('qIn').value;apply(true)},350)});
       $('qX').onclick=()=>{$('qIn').value='';EMD='';document.querySelector('.srch').classList.remove('open');document.body.classList.remove('srchOpen');apply(true)}}
-    $('gunRow').innerHTML=`<button class="rg on${REGS.size>1?' mm':''}" data-tog="1">${esc(regTx())} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
-    $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button role="checkbox" aria-checked="${REGS.has(g)}" class="rg sm${REGS.has(g)?' on':''}" data-g="${esc(g)}"><i>${REGS.has(g)?'✓':''}</i>${esc(g)} ${cnt(g).toLocaleString()}</button>`).join(''):'';
+    $('gunRow').innerHTML=`<button class="rg on${REGS.size>1?' mm':''}" data-tog="1">${esc(regTx())}${ic('down')}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
+    $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button role="checkbox" aria-checked="${REGS.has(g)}" class="rg sm${REGS.has(g)?' on':''}" data-g="${esc(g)}"><i>${REGS.has(g)?'✓':''}</i>${esc(g)}<small>${cnt(g).toLocaleString()}</small></button>`).join(''):'';
     $('gunList').hidden=!GOPEN;$('regs').hidden=!GUNS.length};
   window.IMREORDER=()=>{if(ME&&!EMD.trim()){let b=null,bd=1e18;for(const x of SALL0){if(!onOf(x))continue;const d=(x.y-ME.y)**2+((x.x-ME.x)*.8)**2;if(d<bd){bd=d;b=x}}if(b&&b.g&&!REGS.has(b.g)&&bd<0.00135**2){if(REGS.size===1)REGS.clear();REGS.add(b.g);mkRegs()}/* 150m 안에 서 있을 때만 그 지역으로 바꿈 */}pick();mkChips();drawPage(false);window.IMCARD&&window.IMCARD()};
   const apply=fit=>{pick();mkRegs();mkChips();drawPage(fit);window.IMCARD&&window.IMCARD();pop.setMap(null);$('cap').textContent=regTx()+(EMD?' '+EMD:'')+` · 갈 곳 ${SALL.length.toLocaleString()}곳`};
   $('regs').onclick=e=>{const c=e.target.closest('#prio button');
     if(c){const k=c.dataset.k,p=PK[k];if(HID.has(k))HID.delete(k);else{if(!PR.some(q=>q.k!==k&&!HID.has(q.k)&&SALL0.some(x=>REGS.has(x.g)&&kOf(x)===q.k))){say('하나는 체크해 두세요',2200);return}HID.add(k)}
-      try{localStorage.setItem('im-prio',JSON.stringify([...HID]))}catch(e){}
+      saveHid();
       pick();mkChips();drawPage('keep');pop.setMap(null);window.IMCARD&&window.IMCARD();window.IMFIT&&window.IMFIT();const f=$('prio').querySelector(`[data-k="${k}"]`);f&&f.focus({preventScroll:true});
       say(HID.has(k)?p.n+' 빼고 돌아요':p.n+' 넣고 다시 짰어요',1800);return}
     const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}const g=b.dataset.g;if(g==null)return;
@@ -251,13 +200,13 @@ async function start(){
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
   let SELP=null,BUSY=false;const updCard=()=>{const c=$('nowc');if(!SALL.length){if(SALL0.some(x=>REGS.has(x.g))&&!EMD.trim())say('체크한 색은 이 지역에 갈 곳이 없어요. 위에서 다른 색을 체크해 주세요',3500);c.hidden=true;document.body.classList.remove('hasCard');return}
     const x=SALL[ci],q=encodeURIComponent(x.a);
-    const from=ME||D.st,dk=from?kmOf(from,x):null;
+    const dk=ME?kmOf(ME,x):null;
     const info=x.i||'',pk=PK[kOf(x)];
-    c.innerHTML=`<div class="t">${ci===0?'🚩 지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}<span class="sp"></span>${dk!=null?`<span style="color:#1d4ea0">${ME?'내 위치에서 ':''}${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
-      <div class="ar"><div class="a" id="ncA">${esc(x.a)}</div><button class="fnd" id="ncF" aria-label="주소 찾기">🔍 찾기</button></div><div class="i"><span class="cb" style="--c:${pk.c};--t:${pk.t}">${pk.r}순위 ${pk.n}</span>${esc(info)}</div>
-      <div class="r"><a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 바로 안내</a><a class="w" id="ncV" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${encodeURIComponent(adQ(x))}">네이버 매물</a><a class="w" id="ncR" target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${x.y},${x.x}">로드뷰</a></div>
-      <div class="r rs" role="group" aria-label="현장 결과">${[['공실','#178a5c'],['사용중','#c93636'],['거래완료','#a86f00'],['접수','#6a4bbb']].map(([n,k])=>`<button class="rk" data-r="${n}" style="--k:${k}">${n}</button>`).join('')}</div>
-      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<button class="chk" id="ncC">📷 사진·메모</button><button class="nx2" id="ncN">다음 ›</button></div>`;
+    c.innerHTML=`<div class="t">${ci===0?'지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}${dk!=null?`<span class="km">내 위치에서 ${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
+      <div class="ar"><div class="a" id="ncA">${esc(x.a)}</div><button class="fnd" id="ncF" aria-label="주소 찾기">${ic('search')}</button></div><div class="i"><span class="cb" style="--c:${pk.c};--t:${pk.t}">${pk.n}</span>${esc(info)}</div>
+      <div class="r"><a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">${ic('nav')}티맵</a><a class="w" id="ncV" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${encodeURIComponent(adQ(x))}">네이버 매물</a><a class="w" id="ncR" target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${x.y},${x.x}">${ic('eye')}로드뷰</a></div>
+      <div class="r rs" role="group" aria-label="현장 결과">${[['공실','#178a5c'],['사용중','#cf3d3d'],['거래완료','#b87800'],['접수','#6a4bbb']].map(([n,k])=>`<button class="rk" data-r="${n}" style="--k:${k}">${n}</button>`).join('')}</div>
+      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<button class="chk" id="ncC">${ic('cam')}사진·메모</button><button class="nx2" id="ncN">다음 ›</button></div>`;
     c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend'),sr=document.querySelector('.srch');requestAnimationFrame(()=>{if(lg)lg.style.bottom=(c.offsetHeight+28)+'px';if(sr)sr.style.bottom=(c.offsetHeight+16)+'px'})}
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));goTm($('ncG'),x);
     if(SELP)SELP.classList.remove('sel');SELP=gOv[ci]?gOv[ci].getContent():null;if(SELP)SELP.classList.add('sel');
@@ -269,7 +218,7 @@ async function start(){
     $('ncC').onclick=async()=>{if(BUSY)return;BUSY=true;const v=await IMASK(x.a,'');BUSY=false;
       if(v==='ok'){if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){try{window.opener.focus()}catch(e){}say('임장 퀘스트 창에 열어 뒀어요',3000)}else goQuest()}else toQuest(x.a,'')};
     $('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
-    $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
+    $('ncN').onclick=()=>{PIN='';ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
   const adQ=x=>String(x.a).replace(/\s*산?\d+(-\d+)?$/,'').trim()+' '+(/창고/.test(x.i||'')?'창고':'공장')+' 매매 임대';/* 매물 자료에 광고 주소가 없어 동네 이름으로 찾음 */
   const toQuest=(a,r)=>{if(window.IMAPP===0||!AND&&!IOS){openQuestAt(a,r);return}/* Claude 앱은 고른 결과를 받을 수 없음 */
@@ -278,7 +227,7 @@ async function start(){
   const ub=$('undo');let ut=0;
   const putRes=async(x,r)=>{if(BUSY)return;BUSY=true;say('저장하는 중…');const v=await IMASK(x.a,r);BUSY=false;say('');
     if(v==='none'){toQuest(x.a,r);return}if(v==='fail'){say('저장하지 못했어요. 퀘스트 화면을 한 번 연 뒤 다시 눌러 주세요',4500);return}
-    const i=SALL.indexOf(x),j=SALL0.indexOf(x);if(j>=0)SALL0.splice(j,1);if(i>=0){SALL.splice(i,1);if(ci>i||ci>=SALL.length)ci=Math.max(0,ci-1)}DONE.push(x.a);keepDone();
+    const i=SALL.indexOf(x),j=SALL0.indexOf(x);if(j>=0)SALL0.splice(j,1);if(i>=0){SALL.splice(i,1);if(ci>i||ci>=SALL.length)ci=Math.max(0,ci-1)}DONE.push(x.a);keepDone();if(PIN===x.a)PIN='';
     mkChips();drawPage('keep');updCard();if(SALL[ci])map.panTo(LL(SALL[ci].y,SALL[ci].x));
     const nc=$('nowc');ub.style.bottom=((nc.hidden?0:nc.offsetHeight)+16)+'px';ub.querySelector('span').textContent='‘'+r+'’ 저장했어요'+(r==='접수'?' · 연락처는 퀘스트에서':'');ub.hidden=false;clearTimeout(ut);ut=setTimeout(()=>ub.hidden=true,8000);
     ub.querySelector('button').onclick=async()=>{if(BUSY)return;BUSY=true;const u=await IMASK(x.a,'취소');BUSY=false;if(u!=='ok'){say('되돌리지 못했어요. 퀘스트에서 고쳐 주세요',3500);return}
@@ -309,7 +258,7 @@ async function start(){
   const reMe=()=>{window.IMREORDER&&window.IMREORDER();fitMe()};
   /* 12/15 저녁: 📍를 누르면 내 위치가 (카드와 위 버튼을 뺀) 보이는 화면 가운데로 */
   const midMe=()=>{if(!ME)return;if(map.getLevel()>4)map.setLevel(4);map.setCenter(LL(ME.y,ME.x));const c=$('nowc'),h=c&&!c.hidden?c.offsetHeight+8:0;map.panBy(0,Math.round((h-150)/2))};
-  $('meBtn').onclick=()=>{if(me&&ME){window.IMREORDER&&window.IMREORDER();midMe();say('내 위치예요. 가까운 순으로 다시 짰어요',2200)}else{first=true;track()}};
+  $('meBtn').onclick=()=>{if(me&&ME){PIN='';window.IMREORDER&&window.IMREORDER();midMe();say('내 위치예요. 가까운 순으로 다시 짰어요',2200)}else{first=true;track()}};
   track();
 
   // 거리·면적 재기
@@ -333,75 +282,7 @@ async function start(){
 }
 // ===== 전체 매물: 임장 퀘스트(공유한 사람만 열 수 있음)가 이 창을 열면, 그 창에서 직접 받아 옴. 공개 사이트에는 매물 자료를 두지 않음 =====
 try{localStorage.removeItem('im-key')}catch(e){}
-const CATS=[['내 매물','#8b5cf6'],['거의 확실','#ff4d2e'],['의심','#ffb300'],['시장 매물','#2f8cff']];
-const num=s=>+String(s||'').replace(/[^0-9.]/g,'')||0;
-const eok=s=>{const n=num(s);if(!n)return '';const e=Math.floor(n/10000),r=n%10000;return (e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString():'')};
 const kmOf=(a,b)=>{const R=6371,r=Math.PI/180,x=(b.y-a.y)*r,y=(b.x-a.x)*r,h=Math.sin(x/2)**2+Math.cos(a.y*r)*Math.cos(b.y*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-// 이번 주 월요일 0시(한국 시간): 이때부터 새로 올라온 거의 확실만 심장 박동
-const WEEK0=(()=>{const k=new Date(Date.now()+9*3600e3),dw=(k.getUTCDay()+6)%7;return Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate()-dw)-9*3600e3})();
-let RECV=null;window.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='IMJANG_DATA'&&Array.isArray(d.rows)&&e.source===window.opener)RECV(d)});
-function loadRows(){return new Promise(ok=>{
-  try{if(!window.opener||window.opener.closed)return ok(null)}catch(e){return ok(null)}
-  const tm=setTimeout(()=>ok(null),9000);RECV=d=>{clearTimeout(tm);ok(d)};
-  try{window.opener.postMessage('IMJANG_NEED_DATA','*')}catch(e){clearTimeout(tm);ok(null)}})}
-async function initAll(map,K,LL,getMode,nb){
-  const D=await loadRows();
-  if(!D){say('전체 매물은 임장 퀘스트의 🗺 통합지도 버튼으로 열면 함께 보여요',5000);return}
-  const R=D.rows.map((r,i)=>({i,y:r[0],x:r[1],c:r[2],a:r[3],gb:r[4],sale:r[5],dep:r[6],rent:r[7],fl:r[8],ld:r[9],nm:r[10],tel:r[11],memo:r[12],kind:r[13],acc:r[14],when:r[15],nw:(r[16]&&Date.parse(r[16]+'T00:00:00+09:00')>=WEEK0)?1:0,nd:r[16]||'',gun:r[3].split(' ')[0]+(/구$/.test(r[3].split(' ')[1]||'')?' '+r[3].split(' ')[1]:'')}));
-  const img=CATS.map(([,c])=>new K.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"><circle cx="9" cy="9" r="7" fill="${c}" stroke="#fff" stroke-width="2.2"/></svg>`),new K.Size(18,18),{offset:new K.Point(9,9)}));
-  const pop=new K.CustomOverlay({yAnchor:1,zIndex:55});
-  const F={cat:new Set(),gb:new Set(['매매','월세','미정']),gun:'',min:0,max:0,q:''};
-  try{const s=JSON.parse(localStorage.getItem('im-f2')||'null');if(s){F.cat=new Set(s.cat);F.gb=new Set(s.gb);F.gun=s.gun||'';F.min=s.min||0;F.max=s.max||0}}catch(e){}
-  const gbOf=r=>!r.gb?'미정':r.gb;
-  const gbs=r=>String(r.gb||'').split(',').filter(g=>g==='매매'||g==='월세');
-  const pass=r=>F.cat.has(r.c)&&(gbs(r).length?gbs(r).some(g=>F.gb.has(g)):F.gb.has('미정'))&&(!F.gun||r.gun===F.gun)&&(!F.min||num(r.fl)>=F.min)&&(!F.max||num(r.fl)<=F.max)&&(!F.q||(r.a+' '+r.nm+' '+r.memo).includes(F.q));
-  const show=r=>{const q=encodeURIComponent(r.a),[cn,cc]=CATS[r.c];
-    const price=[r.sale&&'매매 '+eok(r.sale),(r.dep||r.rent)&&'월세 '+(eok(r.dep)||'0')+'/'+(num(r.rent).toLocaleString())].filter(Boolean).join(' · ');
-    const el=document.createElement('div');el.className='pop';
-    el.innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(r.a)}</b><span class="tag" style="background:${cc}">${cn}</span>${r.nw?`<span class="tag" style="background:#e0402a">💓 이번 주 새로 올라옴 ${esc(r.nd.slice(5).replace('-','/'))}</span>`:''}${r.gb?`<span class="tag" style="background:#46566b">${esc(r.gb)}</span>`:''}${r.kind?`<span class="tag" style="background:#46566b">${esc(r.kind)}</span>`:''}
-      ${price?`<div style="font-weight:800;margin-top:6px">${esc(price)}</div>`:''}${(r.fl||r.ld)?`<div>${r.fl?'건물 '+esc(r.fl):''}${r.fl&&r.ld?' · ':''}${r.ld?'대지 '+esc(r.ld):''}</div>`:''}
-      ${r.nm?`<div>${esc(r.nm)}</div>`:''}${r.tel?`<div>☎ <a href="tel:${esc(r.tel.replace(/[^0-9]/g,''))}" style="all:unset;color:#1d4ea0;font-weight:800;cursor:pointer">${esc(r.tel)}</a></div>`:''}
-      ${r.memo?`<div class="m">${esc(r.memo)}</div>`:''}${r.acc?'':'<div class="m">위치는 리 중심(대략)</div>'}
-      <div class="r"><a style="background:#0064ff;color:#fff" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a><a style="background:#fee500;color:#191919" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오</a></div>`;
-    el.querySelector('.x').onclick=e=>{e.stopPropagation();pop.setMap(null)};el.addEventListener('mousedown',e=>e.stopPropagation());el.addEventListener('touchstart',e=>e.stopPropagation());
-    pop.setContent(el);pop.setPosition(LL(r.y,r.x));pop.setMap(map)};
-  const cl=new K.MarkerClusterer({map,averageCenter:true,minLevel:8,gridSize:50,styles:[{width:'38px',height:'38px',background:'rgba(20,32,46,.85)',border:'2px solid #fff',borderRadius:'50%',color:'#fff',textAlign:'center',lineHeight:'34px',fontWeight:'800',fontSize:'13px'}]});
-  const MK=R.map(r=>{const m=new K.Marker({position:LL(r.y,r.x),image:img[r.c]});K.event.addListener(m,'click',()=>{if(!getMode())show(r)});return m});
-  let VIS=[];const SP=new Map();
-  const spark=r=>{let o=SP.get(r.i);if(!o){const el=document.createElement('div');el.className='sp1 spark';el.onclick=e=>{e.stopPropagation();if(!getMode())show(r)};o=new K.CustomOverlay({position:LL(r.y,r.x),content:el,xAnchor:.5,yAnchor:.5,zIndex:15});SP.set(r.i,o)}return o};
-  const apply=()=>{VIS=R.filter(pass);cl.clear();cl.addMarkers(VIS.filter(r=>!r.nw).map(r=>MK[r.i]));
-    const on=new Set(VIS.filter(r=>r.nw).map(r=>r.i));SP.forEach((o,i)=>{if(!on.has(i))o.setMap(null)});on.forEach(i=>spark(R[i]).setMap(map));$('fCnt').textContent=VIS.length.toLocaleString()+'곳';pop.setMap(null);
-    try{localStorage.setItem('im-f2',JSON.stringify({cat:[...F.cat],gb:[...F.gb],gun:F.gun,min:F.min,max:F.max}))}catch(e){}
-    if(!$('lp').hidden)list()};
-  // 필터 화면
-  $('fCat').innerHTML=CATS.map(([n,c],k)=>`<button data-c="${k}" style="--c:${c}" class="${F.cat.has(k)?'on':''}"><i></i>${n} ${R.filter(r=>r.c===k).length.toLocaleString()}</button>`).join('');
-  $('fGb').innerHTML=['매매','월세','미정'].map(g=>`<button data-g="${g}" class="${F.gb.has(g)?'on':''}">${g==='미정'?'기타·없음':g}</button>`).join('');
-  $('fGun').innerHTML='<option value="">전체</option>'+[...new Set(R.map(r=>r.gun))].sort().map(g=>`<option${g===F.gun?' selected':''}>${esc(g)}</option>`).join('');
-  $('fMin').value=F.min||'';$('fMax').value=F.max||'';
-  const catChips=()=>{document.querySelectorAll('#chips [data-c],#fCat [data-c]').forEach(b=>b.classList.toggle('on',F.cat.has(+b.dataset.c)))};
-  const nNew=R.filter(r=>r.nw).length;$('chips').insertAdjacentHTML('beforeend',CATS.map(([n,c],k)=>`<button class="chip" data-c="${k}" style="--c:${c}"><i></i>${n} ${R.filter(r=>r.c===k).length.toLocaleString()}${(n2=>n2?` · 💓이번 주 새 ${n2}`:'')(R.filter(r=>r.c===k&&r.nw).length)}</button>`).join(''));
-  window.IMCAT=k=>{F.cat.has(k)?F.cat.delete(k):F.cat.add(k);catChips();apply()};catChips();
-  $('fCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;window.IMCAT(+b.dataset.c)};
-  $('fGb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;F.gb.has(g)?F.gb.delete(g):F.gb.add(g);b.classList.toggle('on');apply()};
-  $('fGun').onchange=e=>{F.gun=e.target.value;apply()};
-  $('fMin').onchange=e=>{F.min=num(e.target.value);apply()};$('fMax').onchange=e=>{F.max=num(e.target.value);apply()};
-  let qt;$('fQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim();apply()},300)};
-  // 가까운 순 목록 (내 위치, 없으면 지도 가운데 기준)
-  const list=()=>{const c=map.getCenter(),o=ME||{y:c.getLat(),x:c.getLng()};
-    const arr=VIS.map(r=>[kmOf(o,r),r]).sort((a,b)=>a[0]-b[0]).slice(0,60);
-    $('lTit').textContent=(ME?'📍 내 위치':'지도 가운데')+'에서 가까운 순 · '+VIS.length.toLocaleString()+'곳 중 60';
-    $('lBody').innerHTML=arr.map(([d,r])=>{const p=r.sale?'매매 '+eok(r.sale):(r.dep||r.rent)?'월세 '+(eok(r.dep)||'0')+'/'+num(r.rent).toLocaleString():'';
-      return `<div class="li" data-i="${r.i}"><i style="--c:${CATS[r.c][1]}"></i><div><div class="a">${esc(r.a)}</div><div class="s">${CATS[r.c][0]}${p?' · '+esc(p):''}${r.fl?' · '+esc(r.fl):''}</div></div><span class="d">${d<1?Math.round(d*1000)+'m':d.toFixed(1)+'km'}</span></div>`}).join('')||'<p>조건에 맞는 매물이 없어요</p>'};
-  $('lBody').onclick=e=>{const li=e.target.closest('.li');if(!li)return;const r=R[+li.dataset.i];$('lp').hidden=true;map.setLevel(4);map.panTo(LL(r.y,r.x));show(r)};
-  $('fBtn').onclick=()=>{$('lp').hidden=true;$('fp').hidden=!$('fp').hidden};
-  $('lBtn').onclick=()=>{$('fp').hidden=true;if($('lp').hidden){list();$('lp').hidden=false}else $('lp').hidden=true};
-  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{$(b.dataset.x).hidden=true});
-  K.event.addListener(map,'click',()=>{if(!getMode())pop.setMap(null)});
-  window.IMROW=new Map(R.map(r=>[r.a,r]));window.IMSHOW=(r)=>show(r);window.IMREDRAW&&window.IMREDRAW();
-  apply();
-  if(!nb){map.setLevel(10)}
-  say(F.cat.size?`매물 점 ${VIS.length.toLocaleString()}곳 표시 중`:'아래 체크(내 매물·거의 확실·의심·시장 매물)를 누르면 전체 매물 점이 보여요',3500);
-}
 </script><script>
 // 12/15 '‹ 퀘스트': 임장 퀘스트로 한 번에 돌아가기. 퀘스트 창이 열려 있으면 그 창으로, 퀘스트에서 넘어왔으면 뒤로, 아니면 퀘스트를 엶
 (function(){const Q='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz',b=document.getElementById('qBack');if(!b)return;
