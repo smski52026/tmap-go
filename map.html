@@ -85,6 +85,7 @@ body.hasCard .legend{bottom:240px}
 #prio button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #chips{display:none!important}#msg{top:128px!important}#regs{pointer-events:none}#regs button{pointer-events:auto}
 .nowc .cb{display:inline-block;background:var(--c);color:var(--t);font-size:14px;font-weight:800;border-radius:6px;padding:1px 8px;margin-right:6px}
+.rg.sm i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:6px;border-radius:5px;background:#fff;color:#14202e;border:1.5px solid #9aa6b6;box-sizing:border-box;font-style:normal;font-size:15px;font-weight:900;line-height:1}.rg.sm{display:inline-flex;align-items:center;border-width:2px;box-sizing:border-box;min-height:40px}#row1 .rg.mm{font-size:14px!important;padding:10px 6px!important;letter-spacing:-.04em}
 </style></head><body>
 <div id="map"></div>
 <button class="btn" id="qBack" aria-label="임장 퀘스트로 돌아가기">‹ 퀘스트</button>
@@ -197,7 +198,7 @@ async function start(){
     if(fit===true&&gOv.length)map.setBounds(bb,130,60,60,60)};
   window.IMREDRAW=()=>{drawPage('keep');window.IMCARD&&window.IMCARD()};
   // 위 체크 줄: 체크한 색만 지도에 보이고, '지금 갈 곳' 순서에도 체크한 색만 들어감. 개수는 고른 지역 기준
-  const mkChips=()=>{const bx=$('prio');if(!bx)return;const A=SALL0.filter(x=>!REG||x.g===REG);
+  let REGS=new Set();const mkChips=()=>{const bx=$('prio');if(!bx)return;const A=SALL0.filter(x=>!REGS.size||REGS.has(x.g));
     bx.innerHTML=PR.map(p=>{const n=A.filter(x=>kOf(x)===p.k).length;if(p.k==='o'&&!SALL0.some(x=>kOf(x)==='o'))return '';const on=!HID.has(p.k);
       return `<button role="checkbox" aria-checked="${on}" aria-label="${p.r}순위 ${p.n} ${n}곳" data-k="${p.k}" style="--c:${p.c};--t:${p.t}"><em>${p.r}</em><span><i>${on?'✓':''}</i>${n.toLocaleString()}</span>${p.n}</button>`}).join('')};
   drawPage(false);
@@ -207,12 +208,15 @@ async function start(){
   // 우선순위 순서: 서 있는 자리(150m 안)는 먼저, 그다음 2km 안에서는 순위 높은 색부터(같은 색은 가까운 순), 2km 안에 없으면 가장 가까운 곳
   const NEARKM=2,HEREKM=.15;
   const byPrio=(arr,st)=>{const left=arr.slice(),out=[];let p=st||ME||D.st||left[0],here=!st&&!!ME;while(left.length){let bi=0,bk=1e18;
-    for(let i=0;i<left.length;i++){const q=Math.hypot((left[i].y-p.y)*111,(left[i].x-p.x)*89),k=here&&q<=HEREKM?q:q<=NEARKM?rkOf(left[i])*1e3+q:1e6+q;if(k<bk){bk=k;bi=i}}here=false;p=left.splice(bi,1)[0];out.push(p)}return out};
+    for(let i=0;i<left.length;i++){const dy=(left[i].y-p.y)*111,dx=(left[i].x-p.x)*89,q=Math.sqrt(dy*dy+dx*dx),k=here&&q<=HEREKM?q:q<=NEARKM?rkOf(left[i])*1e3+q:1e6+q;if(k<bk){bk=k;bi=i}}here=false;p=left.splice(bi,1)[0];out.push(p)}return out};
   // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 이번 주 새 먼저 그다음 가까운 순
   const emdOf=x=>(x.a||'').split(' ')[1]||'';
-  let REG=(SALL[0]&&SALL[0].g)||GUNS[0]||'',EMD='',GOPEN=false;
+  const REG0=(SALL[0]&&SALL[0].g)||GUNS[0]||'';let EMD='',GOPEN=false;
+  // 12/15 대표님: 지역은 여러 개 같이 체크 (기기에 기억, 퀘스트에서 온 지역이 그 안에 있을 때만 다시 씀)
+  REGS=new Set([REG0]);try{const s=JSON.parse(localStorage.getItem('im-regs')||'[]').filter(g=>GUNS.includes(g));if(s.includes(REG0))REGS=new Set(s)}catch(e){}
+  const regTx=()=>{const a=GUNS.filter(g=>REGS.has(g));return a.length>1?a[0]+'+'+(a.length-1):a[0]||''};
   const qOk=x=>{const q=EMD.replace(/\s+/g,' ').trim();if(!q)return true;const a=(x.a||'').replace(/\s+/g,'');return q.split(' ').every(w=>a.includes(w))};
-  const pick=()=>{const find=!!EMD.trim(),arr=SALL0.filter(x=>x.g===REG&&qOk(x)&&(find||onOf(x)));/* 주소를 찾을 때는 체크를 꺼 둔 색도 찾아 줌 */
+  const pick=()=>{const find=!!EMD.trim(),arr=SALL0.filter(x=>REGS.has(x.g)&&qOk(x)&&(find||onOf(x)));/* 주소를 찾을 때는 체크를 꺼 둔 색도 찾아 줌 */
     if(D.nf){const h=near0(arr.filter(x=>x.n));SALL=h.concat(byPrio(arr.filter(x=>!x.n),h[h.length-1]))}else SALL=byPrio(arr);ci=0};/* 퀘스트에서 '새 먼저'를 켜면(nf=1) 거리와 상관없이 새 매물부터 */
   const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
     if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="row1"><span id="gunRow"></span></div><div class="rrow" id="gunList"></div><div id="prio" role="group" aria-label="우선순위 체크"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소 찾기" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
@@ -220,19 +224,23 @@ async function start(){
       $('meBtn').textContent='📍';$('meBtn').setAttribute('aria-label','내 위치');$('row1').insertBefore($('qBack'),$('row1').firstChild);$('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('row1').appendChild(tl);document.body.appendChild($('regs').querySelector('.srch'));
       let tm=null;$('qIn').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{EMD=$('qIn').value;apply(true)},350)});
       $('qX').onclick=()=>{$('qIn').value='';EMD='';document.querySelector('.srch').classList.remove('open');document.body.classList.remove('srchOpen');apply(true)}}
-    $('gunRow').innerHTML=`<button class="rg on" data-tog="1">${esc(REG)} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
-    $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button class="rg sm${REG===g?' on':''}" data-g="${esc(g)}">${esc(g)} ${cnt(g)}</button>`).join(''):'';
+    $('gunRow').innerHTML=`<button class="rg on${REGS.size>1?' mm':''}" data-tog="1">${esc(regTx())} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
+    $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button role="checkbox" aria-checked="${REGS.has(g)}" class="rg sm${REGS.has(g)?' on':''}" data-g="${esc(g)}"><i>${REGS.has(g)?'✓':''}</i>${esc(g)} ${cnt(g).toLocaleString()}</button>`).join(''):'';
     $('gunList').hidden=!GOPEN;$('regs').hidden=!GUNS.length};
-  window.IMREORDER=()=>{if(ME&&!EMD.trim()){let b=null,bd=1e18;for(const x of SALL0){if(!onOf(x))continue;const d=(x.y-ME.y)**2+((x.x-ME.x)*.8)**2;if(d<bd){bd=d;b=x}}if(b&&b.g&&b.g!==REG&&bd<0.00135**2){REG=b.g;mkRegs()}/* 150m 안에 서 있을 때만 그 지역으로 바꿈 */}pick();mkChips();drawPage(false);window.IMCARD&&window.IMCARD()};
-  const apply=fit=>{pick();mkRegs();mkChips();drawPage(fit);window.IMCARD&&window.IMCARD();pop.setMap(null);$('cap').textContent=REG+(EMD?' '+EMD:'')+` · 갈 곳 ${SALL.length.toLocaleString()}곳`};
+  window.IMREORDER=()=>{if(ME&&!EMD.trim()){let b=null,bd=1e18;for(const x of SALL0){if(!onOf(x))continue;const d=(x.y-ME.y)**2+((x.x-ME.x)*.8)**2;if(d<bd){bd=d;b=x}}if(b&&b.g&&!REGS.has(b.g)&&bd<0.00135**2){if(REGS.size===1)REGS.clear();REGS.add(b.g);mkRegs()}/* 150m 안에 서 있을 때만 그 지역으로 바꿈 */}pick();mkChips();drawPage(false);window.IMCARD&&window.IMCARD()};
+  const apply=fit=>{pick();mkRegs();mkChips();drawPage(fit);window.IMCARD&&window.IMCARD();pop.setMap(null);$('cap').textContent=regTx()+(EMD?' '+EMD:'')+` · 갈 곳 ${SALL.length.toLocaleString()}곳`};
   $('regs').onclick=e=>{const c=e.target.closest('#prio button');
-    if(c){const k=c.dataset.k,p=PK[k];if(HID.has(k))HID.delete(k);else{if(!PR.some(q=>q.k!==k&&!HID.has(q.k)&&SALL0.some(x=>x.g===REG&&kOf(x)===q.k))){say('하나는 체크해 두세요',2200);return}HID.add(k)}
+    if(c){const k=c.dataset.k,p=PK[k];if(HID.has(k))HID.delete(k);else{if(!PR.some(q=>q.k!==k&&!HID.has(q.k)&&SALL0.some(x=>REGS.has(x.g)&&kOf(x)===q.k))){say('하나는 체크해 두세요',2200);return}HID.add(k)}
       try{localStorage.setItem('im-prio',JSON.stringify([...HID]))}catch(e){}
       pick();mkChips();drawPage('keep');pop.setMap(null);window.IMCARD&&window.IMCARD();window.IMFIT&&window.IMFIT();const f=$('prio').querySelector(`[data-k="${k}"]`);f&&f.focus({preventScroll:true});
       say(HID.has(k)?p.n+' 빼고 돌아요':p.n+' 넣고 다시 짰어요',1800);return}
-    const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}GOPEN=false;if(b.dataset.g!=null){REG=b.dataset.g}apply(true)};
+    const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}const g=b.dataset.g;if(g==null)return;
+    if(REGS.has(g)){if(REGS.size<2){say('지역 하나는 체크해 두세요',2200);return}REGS.delete(g)}else REGS.add(g);say('');
+    try{localStorage.setItem('im-regs',JSON.stringify([...REGS]))}catch(e){}
+    apply(true);const f=[...$('gunList').children].find(x=>x.dataset.g===g);f&&f.focus({preventScroll:true})};/* 목록은 열어 둠: ▲나 지도를 누르면 접힘 */
+  K.event.addListener(map,'click',()=>{if(GOPEN){GOPEN=false;mkRegs()}});
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
-  let CHKO=false;const updCard=()=>{const c=$('nowc');if(!SALL.length){if(SALL0.some(x=>x.g===REG)&&!EMD.trim())say('체크한 색은 이 지역에 갈 곳이 없어요. 위에서 다른 색을 체크해 주세요',3500);c.hidden=true;document.body.classList.remove('hasCard');return}
+  let CHKO=false;const updCard=()=>{const c=$('nowc');if(!SALL.length){if(SALL0.some(x=>REGS.has(x.g))&&!EMD.trim())say('체크한 색은 이 지역에 갈 곳이 없어요. 위에서 다른 색을 체크해 주세요',3500);c.hidden=true;document.body.classList.remove('hasCard');return}
     const x=SALL[ci],q=encodeURIComponent(x.a);
     const from=ME||D.st,dk=from?kmOf(from,x):null;
     const info=x.i||'',pk=PK[kOf(x)];
