@@ -212,8 +212,9 @@ async function start(){
   // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 이번 주 새 먼저 그다음 가까운 순
   const emdOf=x=>(x.a||'').split(' ')[1]||'';
   const REG0=(SALL[0]&&SALL[0].g)||GUNS[0]||'';let EMD='',GOPEN=false;
-  // 12/15 대표님: 지역은 여러 개 같이 체크 (기기에 기억, 퀘스트에서 온 지역이 그 안에 있을 때만 다시 씀)
-  REGS=new Set([REG0]);try{const s=JSON.parse(localStorage.getItem('im-regs')||'[]').filter(g=>GUNS.includes(g));if(s.includes(REG0))REGS=new Set(s)}catch(e){}
+  // 12/15 대표님: 지역은 여러 개 같이 체크 (퀘스트에서 체크한 지역 D.rg를 그대로 씀. 지도에서 바꾼 건 퀘스트 지역이 그대로인 동안 기기에 기억)
+  const RG=(D.rg||[]).filter(g=>GUNS.includes(g)),RK=(D.rg||[]).join(',');REGS=new Set(RG.length?RG:[REG0]);
+  try{const o=JSON.parse(localStorage.getItem('im-regs')||'null'),s=o&&o.q===RK?(o.r||[]).filter(g=>GUNS.includes(g)):[];if(s.length&&(RK||s.includes(REG0)))REGS=new Set(s);localStorage.setItem('im-regs',JSON.stringify({q:RK,r:[...REGS]}))}catch(e){}
   const regTx=()=>{const a=GUNS.filter(g=>REGS.has(g));return a.length>1?a[0]+'+'+(a.length-1):a[0]||''};
   const qOk=x=>{const q=EMD.replace(/\s+/g,' ').trim();if(!q)return true;const a=(x.a||'').replace(/\s+/g,'');return q.split(' ').every(w=>a.includes(w))};
   const pick=()=>{const find=!!EMD.trim(),arr=SALL0.filter(x=>REGS.has(x.g)&&qOk(x)&&(find||onOf(x)));/* 주소를 찾을 때는 체크를 꺼 둔 색도 찾아 줌 */
@@ -236,7 +237,7 @@ async function start(){
       say(HID.has(k)?p.n+' 빼고 돌아요':p.n+' 넣고 다시 짰어요',1800);return}
     const b=e.target.closest('.rg');if(!b)return;if(b.dataset.tog){GOPEN=!GOPEN;mkRegs();return}const g=b.dataset.g;if(g==null)return;
     if(REGS.has(g)){if(REGS.size<2){say('지역 하나는 체크해 두세요',2200);return}REGS.delete(g)}else REGS.add(g);say('');
-    try{localStorage.setItem('im-regs',JSON.stringify([...REGS]))}catch(e){}
+    try{localStorage.setItem('im-regs',JSON.stringify({q:RK,r:[...REGS]}))}catch(e){}
     apply(true);const f=[...$('gunList').children].find(x=>x.dataset.g===g);f&&f.focus({preventScroll:true})};/* 목록은 열어 둠: ▲나 지도를 누르면 접힘 */
   K.event.addListener(map,'click',()=>{if(GOPEN){GOPEN=false;mkRegs()}});
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
