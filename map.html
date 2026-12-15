@@ -92,6 +92,10 @@ body.hasCard .legend{bottom:240px}
 </div>
 <div class="panel" id="lp" hidden><h3><span id="lTit">가까운 순</span><span class="sp"></span><button class="close" data-x="lp">×</button></h3><div id="lBody"></div></div>
 <script>
+// 12/15: 퀘스트로 갈 때 안드로이드는 브라우저가 아니라 Claude 앱의 임장 퀘스트로 엶 (앱이 없으면 브라우저)
+window.QURL='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz';window.goQuest=function(){const u=window.QURL;if(/Android/i.test(navigator.userAgent)){location.href='intent://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}location.href=u};
+</script>
+<script>
 // 카카오 JavaScript 키 (https://smski52026.github.io 도메인에서만 작동)
 const KAKAO_KEY='f066c2f237a991563baeb0beaeb49a91';
 const $=id=>document.getElementById(id);
@@ -210,7 +214,7 @@ async function start(){
       try{if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'IMJANG_GOTO',a:x.a,r},'*');sent=true}}catch(e){}
       try{await navigator.clipboard.writeText('IMJANGGO '+(r||'열기')+'|'+x.a+'|'+Date.now())}catch(e){}
       if(sent){say((r?'‘'+r+'’ 체크를 ':'이 곳을 ')+'임장 퀘스트로 보냈어요. 그 탭에서 확인하세요',3000);try{window.opener.focus()}catch(e){}}
-      else location.href='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz'});
+      else goQuest()});
     $('ncC').onclick=()=>{const k=c.querySelector('.rk[data-r=""]');if(k)k.click()};$('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
     $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
@@ -333,7 +337,7 @@ async function initAll(map,K,LL,getMode,nb){
 </script><script>
 // 12/15 '‹ 퀘스트': 임장 퀘스트로 한 번에 돌아가기. 퀘스트 창이 열려 있으면 그 창으로, 퀘스트에서 넘어왔으면 뒤로, 아니면 퀘스트를 엶
 (function(){const Q='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz',b=document.getElementById('qBack');if(!b)return;
-  b.onclick=()=>{try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();setTimeout(()=>{if(document.visibilityState==='visible')location.href=Q},500);return}}catch(e){}
-    if(history.length>1&&/claude\.ai/.test(document.referrer||'')){history.back();return}location.href=Q}})();
+  b.onclick=()=>{try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();setTimeout(()=>{if(document.visibilityState==='visible')goQuest()},500);return}}catch(e){}
+    if(history.length>1&&/claude\.ai/.test(document.referrer||'')){history.back();return}goQuest()}})();
 </script>
 </body></html>
