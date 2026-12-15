@@ -178,8 +178,8 @@ async function start(){
     const el=document.createElement('div');el.className='pin st';el.style.background='#ef6a1c';el.title='출발';
     /* 12/15 대표님: 출발점 마름모는 안 그림 (거리·선 계산에만 씀) */}
   // 갈 곳: 30곳씩 점으로 (거의 확실은 반짝), 동선 선은 다음 3곳만
-  // 12/15 우선순위: 1 이번 주 새 → 2 거의 확실 → 3 의심 → 4 시장 매물 (내 매물은 들어왔을 때만 5). 줄 순서는 대표님 그림대로
-  const PR=[{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2f6bff',t:'#fff',r:4},{k:'n',n:'이번 주 새',c:'#00d5ee',t:'#14202e',r:1},{k:'o',n:'내 매물',c:'#8b5cf6',t:'#fff',r:5}];
+  // 12/15 우선순위: 1 이번 주 새 → 2 거의 확실 → 3 의심 → 4 시장 매물 (내 매물은 들어왔을 때만 5). 줄 순서도 1→5 번호대로 (12/15 대표님)
+  const PR=[{k:'n',n:'이번 주 새',c:'#00d5ee',t:'#14202e',r:1},{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2f6bff',t:'#fff',r:4},{k:'o',n:'내 매물',c:'#8b5cf6',t:'#fff',r:5}];
   const PK=Object.fromEntries(PR.map(p=>[p.k,p])),kOf=x=>x.n?'n':x.c===1?'a':x.c===2?'b':x.c===0?'o':'m',rkOf=x=>PK[kOf(x)].r;
   const HID=new Set();try{const h=JSON.parse(localStorage.getItem('im-prio')||'[]');if(Array.isArray(h))h.forEach(k=>PK[k]&&HID.add(k))}catch(e){}
   if(HID.size>=PR.length)HID.clear();const onOf=x=>!HID.has(kOf(x));let ci=0;const SALL0=D.s||[];let SALL=SALL0.filter(x=>!x.e);const PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
