@@ -1,38 +1,37 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>현위치 잡기</title>
+<title>현위치</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-body{margin:0;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;background:#0f1720;color:#e8eef5;display:flex;min-height:100vh;align-items:center;justify-content:center}
-.box{width:min(92vw,420px);text-align:center;padding:24px}
-h1{font-size:20px;margin:0 0 6px}#where{font-size:26px;font-weight:800;margin:18px 0 6px;line-height:1.3}
-#sub{color:#9fb0c2;font-size:14px;min-height:20px}
-button{width:100%;padding:18px;font-size:19px;font-weight:800;border:0;border-radius:14px;margin-top:18px;background:#2f8cff;color:#fff}
-button.sec{background:#243140;color:#e8eef5;font-size:16px;padding:14px}
-#done{display:none;margin-top:16px;font-size:16px;line-height:1.5;color:#7ee0a5}
-</style></head><body><div class="box">
-<h1>📍 지금 위치 잡는 중</h1>
-<div id="where">GPS 확인 중…</div><div id="sub"></div>
-<button id="go" style="display:none">복사하고 임장 퀘스트로 돌아가기</button>
-<button id="retry" class="sec" style="display:none">다시 잡기</button>
-<div id="done">복사했어요 ✅<br>임장 퀘스트 탭으로 돌아가면 자동으로 시작돼요.<br>안 되면 위치 칸을 길게 눌러 <b>붙여넣기</b> 하세요.</div>
-</div>
+body{margin:0;font-family:"Pretendard Variable",system-ui,sans-serif;background:#0d1828;color:#fff;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px;box-sizing:border-box;word-break:keep-all}
+main{width:100%;max-width:420px;margin:auto}
+p{margin:0;font-size:16px;line-height:1.5;color:#b9c8dc}
+#where{font-size:30px;font-weight:800;line-height:1.25;letter-spacing:-.04em;color:#fff;margin:4px 0 6px}
+button{display:block;width:100%;min-height:54px;font:700 18px/1.3 "Pretendard Variable",system-ui,sans-serif;border:1px solid #35507a;border-radius:12px;margin-top:12px;background:none;color:#fff}
+#go{background:#1a4cbc;border-color:#1a4cbc;margin-top:24px}
+[hidden]{display:none}
+</style></head><body><main>
+<p id="cap">내 위치</p><div id="where" role="status">잡는 중…</div><p id="sub">위치 허용을 물으면 ‘허용’을 눌러 주세요</p>
+<button id="go" hidden></button><button id="retry" hidden>다시 잡기</button>
+</main>
 <script>
-const $=id=>document.getElementById(id);let RI=null,txt='';
-fetch('ri.json').then(r=>r.json()).then(j=>{RI=j;if(last)show(last)});
-let last=null;
-function km(a,b,c,d){const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function show(p){last=p;const {latitude:la,longitude:lo,accuracy:ac}=p.coords;let name='';
-  if(RI){let best=null,bd=1e9;for(const [n,a,b] of RI){const d=km(la,lo,a,b);if(d<bd){bd=d;best=n}}name=best||''}
-  txt=`현위치 ${la.toFixed(5)},${lo.toFixed(5)}${name?' '+name:''}`;
-  $('where').textContent=name||`${la.toFixed(5)}, ${lo.toFixed(5)}`;
-  $('sub').textContent=`정확도 약 ${Math.round(ac)}m`;$('go').style.display='block';$('retry').style.display='block'
-  // 임장 퀘스트가 이 탭을 열었으면 위치를 바로 보내 줌 (복사·붙여넣기 없이)
-  try{if(window.opener&&!window.opener.closed){window.opener.postMessage(txt,'*');$('done').innerHTML='임장 퀘스트로 위치를 보냈어요 ✅<br>이 탭을 닫고 돌아가세요.';$('done').style.display='block';navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{});setTimeout(()=>{try{window.close()}catch(e){}},900)}}catch(e){}
-}
-function fail(e){$('where').textContent='위치를 못 잡았어요';$('sub').textContent=e.code===1?'위치 권한을 허용해 주세요 (주소창 왼쪽 자물쇠 → 권한)':'GPS가 잡히는 곳에서 다시 눌러 주세요';$('retry').style.display='block'}
-function get(){$('where').textContent='GPS 확인 중…';navigator.geolocation.getCurrentPosition(show,fail,{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+/* 퀘스트(아티팩트)는 GPS를 못 받아서 여기서 잡아 주소 뒤에 실어 돌려보냄. ?a=1 = Claude 앱(주소를 못 받으니 복사) */
+var $=function(i){return document.getElementById(i)},APP=/[?&]a=1/.test(location.search),Q='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz',RI=null,P=null,SENT=false,URLQ='';
+function H(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'v'+h.toString(36)+s.length}
+function wrap(u){var a=navigator.userAgent;return /Android/i.test(a)&&/Chrome/i.test(a)&&!/NAVER|SamsungBrowser|Whale|EdgA|; wv\)/i.test(a)?'intent://'+u.replace('https://','')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end':u}
+function name(la,lo){if(!RI)return '';var b='',d=1e9;RI.forEach(function(r){var e=Math.pow(r[1]-la,2)+Math.pow((r[2]-lo)*.8,2);if(e<d){d=e;b=r[0]}});return d<.01?b:''}
+function link(la,lo){var b='m-p'+Math.round(la*1e5).toString(36)+'-q'+Math.round(lo*1e5).toString(36)+'-t'+Date.now().toString(36);return Q+'#'+b+'-g'+H(b)}
+function go(){location.href=URLQ}
+function draw(){if(!P)return;var la=P.coords.latitude,lo=P.coords.longitude,n=name(la,lo);$('where').textContent=n||'위치를 잡았어요';$('retry').hidden=false;$('go').hidden=false;
+  if(APP){$('go').textContent='위치 복사하기';$('sub').textContent='복사한 뒤 퀘스트로 돌아가 ‘주소 찾기·넣기’ 칸에 붙여넣으세요';return}
+  $('go').textContent='퀘스트로 돌아가기';$('sub').textContent='정확도 약 '+Math.round(P.coords.accuracy)+'m · 퀘스트로 돌아가는 중';URLQ=wrap(link(la,lo));
+  if(!SENT){SENT=true;setTimeout(go,500)}}
+function ok(p){P=p;draw()}
+function bad(e){$('where').textContent='위치를 못 잡았어요';$('sub').textContent=e&&e.code===1?'주소창 왼쪽 자물쇠 → 권한 → 위치를 ‘허용’으로 바꿔 주세요':'하늘이 보이는 곳에서 다시 눌러 주세요';$('retry').hidden=false}
+function get(){SENT=false;P=null;$('where').textContent='잡는 중…';$('go').hidden=true;navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,bad,{enableHighAccuracy:true,timeout:15000,maximumAge:5000}):bad()}
 $('retry').onclick=get;
-$('go').onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
-  $('done').style.display='block';$('go').textContent='복사 완료 ✅';setTimeout(()=>{window.close()},700)};
+$('go').onclick=function(){if(!APP){go();return}var t='현위치 '+P.coords.latitude.toFixed(5)+','+P.coords.longitude.toFixed(5)+(name(P.coords.latitude,P.coords.longitude)?' '+name(P.coords.latitude,P.coords.longitude):'');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).then(function(){$('go').textContent='복사했어요'})};
+fetch('ri.json').then(function(r){return r.json()}).then(function(j){RI=j;draw()}).catch(function(){});
 get();
 </script></body></html>

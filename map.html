@@ -13,15 +13,15 @@ html,body{margin:0;height:100%;font-family:"Pretendard Variable",Pretendard,'Not
 .rrow{display:flex;gap:6px}#row1{align-items:stretch}#gunRow{display:flex;gap:6px;flex:1}
 .btn,.rg{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:0 10px;border-radius:12px;background:#fff;color:#101b2c;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.4)}
 .btn.on{background:#ef6a1c;color:#fff}#qBack{background:#10284a;color:#fff;position:absolute;left:10px;top:10px;z-index:12}#row1 #qBack{position:static}#row1 #meBtn{color:#cf2020;padding:0 12px;font-size:17px}
-.tools{position:absolute;right:10px;top:10px;z-index:10;display:flex;gap:6px}#row1 .tools{position:static}
+.tools{display:flex;gap:6px;justify-content:flex-end;margin-right:42px}.regs .tools .btn{pointer-events:auto}#fBt,#mzBt,#row1 #meBtn{width:46px;padding:0;font-size:17px}
 .rg.on{flex:1;justify-content:space-between;background:#10284a;color:#fff;font-size:16px;overflow:hidden}
 #gunList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-right:44px}.rg.sm{justify-content:flex-start;flex:none;background:#10284a;color:#fff;font-size:15px}.rg.sm.on{background:#fff;color:#10284a}.rg.sm i{flex:none;width:20px;height:20px;border:2px solid currentColor;border-radius:6px;font:900 13px/16px system-ui;text-align:center}.rg.sm small{margin-left:auto;font-size:14px;font-weight:500;opacity:.8}
 .qn{align-self:center;background:#10284a;color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px;white-space:nowrap}
 /* 색 구분 칸: 임장 퀘스트와 같은 모양 */
-#prio{display:flex;gap:6px;margin:6px 44px 0 2px}
-#prio button{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;position:relative;flex:1 1 0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--c);border-radius:11px;background:rgba(13,24,40,.92);color:#c4d0df;font-size:13px;font-weight:700;line-height:1.3;letter-spacing:-.06em;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.4)}
-#prio span{display:flex;align-items:center;gap:2px;font-size:15px;font-weight:800;letter-spacing:-.04em}#prio i{width:14px;height:14px;border:1.5px solid currentColor;border-radius:4px;font:900 10px/11px system-ui;text-align:center}
-#prio em{position:absolute;left:-4px;top:-9px;min-width:19px;height:19px;border-radius:10px;background:#0b1522;border:1.5px solid #fff;color:#fff;font:800 12px/16px system-ui;text-align:center}#prio [aria-checked=true]{background:var(--c);color:var(--t)}
+#prio{display:flex;gap:5px;margin-right:42px}
+#prio button{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;flex:1 1 0;min-height:50px;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;border:1px solid transparent;border-radius:12px;background:color-mix(in srgb,var(--c) 24%,#12233b);color:#fff;font-size:14px;font-weight:600;line-height:1.25;letter-spacing:-.07em;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#prio span{display:flex;align-items:center;gap:3px;font-size:16px;font-weight:800;letter-spacing:-.05em}#prio i{width:18px;height:18px;border-radius:5px;background:var(--c);color:var(--t);font:800 14px/18px "Pretendard Variable",system-ui;text-align:center;letter-spacing:0}
+#prio [aria-checked=false]{background:rgba(13,24,40,.92);border-color:#4a6283;color:#b4c3d8}#prio [aria-checked=false] i{background:transparent;box-shadow:inset 0 0 0 1.5px #8ba2c2;color:#b4c3d8}
 #msg{position:absolute;left:50%;top:132px;transform:translateX(-50%);z-index:20;background:#0d1726;color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:16px;font-weight:600;width:max-content;max-width:min(92vw,400px);text-align:center}
 /* 점 */
 .pin{width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:800 12px/23px system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6);cursor:pointer}.pin.gd{width:17px;height:17px;border-width:2px;font-size:0}
@@ -31,23 +31,30 @@ html,body{margin:0;height:100%;font-family:"Pretendard Variable",Pretendard,'Not
 .me{width:22px;height:22px;border-radius:50%;background:#ff1f1f;border:3px solid #fff;box-shadow:0 0 0 8px rgba(255,31,31,.3),0 1px 6px rgba(0,0,0,.6);pointer-events:none}
 .mlab{background:#fff;border:2px solid #ef6a1c;border-radius:8px;padding:3px 8px;font-size:14px;font-weight:700;color:#101b2c;white-space:nowrap;pointer-events:none}.mk{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 /* 아래 카드: 임장 퀘스트 카드와 같은 모양 */
-.nowc{position:absolute;z-index:25;left:8px;right:8px;bottom:8px;max-width:560px;margin:auto;background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.45);padding:13px 14px 14px}
-.nowc .t{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#b8480a}.nowc .t .km{color:#1c4fc4}
-.nowc .ar{display:flex;gap:8px;align-items:center}.nowc .a{flex:1;font-size:21px;font-weight:800;line-height:1.25;letter-spacing:-.04em;cursor:pointer}.nowc .i{font-size:15px;color:#56657a;margin-top:4px;line-height:1.5}
+.nowc{position:absolute;z-index:25;left:8px;right:8px;bottom:8px;max-width:560px;margin:auto;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.4);padding:11px 12px 12px}
+.nowc .t{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:700;color:#a8420a}.nowc .t .km{color:#1a4cbc}
+.nowc .ar{display:flex;gap:6px;align-items:center}.nowc .a{flex:1;font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.045em;cursor:pointer}.nowc .i{font-size:15px;color:#4f5e72;margin-top:3px;line-height:1.5}
 .cb{display:inline-block;background:var(--c);color:var(--t);border-radius:7px;padding:1px 8px;margin-right:7px;font-size:14px;font-weight:700}
-.nowc .r{display:flex;gap:6px;margin-top:8px}.nowc .r>*,.nowc .fnd{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border-radius:12px;border:1px solid #d9e0e8;background:#fff;color:#101b2c;font-size:16px;font-weight:700;white-space:nowrap;letter-spacing:-.03em}.nowc .fnd{flex:none;width:46px;min-height:44px}
-.nowc .r .go{flex:1.2;background:#0064ff;border-color:#0064ff;color:#fff}.nowc .rk{border:2px solid color-mix(in srgb,var(--k) 70%,#fff)!important;background:color-mix(in srgb,var(--k) 9%,#fff)!important}.nowc .rk[aria-pressed=true],.nowc .rk:active{background:var(--k)!important;color:#fff!important}
-.nowc .chk{flex:1.5!important;color:#b8480a!important;border-color:#f4b48c!important;background:#fef0e7!important}.nowc .nx2{background:#1c4fc4!important;border-color:#1c4fc4!important;color:#fff!important}.nowc .pv{flex:.45!important;font-size:20px!important}
+.nowc button,.acts>*{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid #d5dce5;border-radius:12px;background:#f2f5f8;color:#0f1a2a;font-weight:700;white-space:nowrap}
+.nowc .nx2{flex:none;min-height:46px;padding:0 13px;background:#1a4cbc;border-color:#1a4cbc;color:#fff;font-size:17px}.nowc .pv{flex:none;width:44px;min-height:46px;font-size:20px;background:#fff}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.nowc .acts>*{flex-direction:column;gap:2px;min-height:56px;font-size:15px;letter-spacing:-.05em}.acts .ic{width:22px;height:22px;color:#1a4cbc}.acts .go{background:#0058e0;border-color:#0058e0;color:#fff}.acts .go .ic{color:#fff}
+.nowc .rs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.nowc .rk{flex-direction:column;gap:4px;min-height:50px;font-size:16px;letter-spacing:-.04em;background:#fff}.rk i{width:9px;height:9px;border-radius:50%;background:var(--k)}.nowc .rk[aria-pressed=true],.nowc .rk:active{background:var(--k);border-color:var(--k);color:#fff}.rk[aria-pressed=true] i,.rk:active i{background:#fff}
 .srch{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:none;gap:6px}.srch.open{display:flex}.srch input{flex:1;font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-radius:12px;border:2px solid #1c4fc4;background:#fff;color:#101b2c}.srch button{width:50px;border-radius:12px;border:0;background:#10284a;color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}
-.undo{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d1726;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:16px;font-weight:700}.undo span{flex:1}#ubSave{background:#ff8a3d!important}.undo button{all:unset;cursor:pointer;flex:none;background:#fff;color:#101b2c;border-radius:10px;padding:10px 14px;font-weight:700}
+.undo{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d1726;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:16px;font-weight:700}.undo button{all:unset;cursor:pointer;flex:none;background:#fff;color:#101b2c;border-radius:10px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;padding:0 14px;font-weight:700}.undo span{flex:1}.undo #ubSave{background:#ffa167}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-@media(max-width:480px){#row1 .btn{padding:0 9px}#row1 .tools .ic{display:none}}#row1{flex-wrap:wrap}#gunRow{min-width:96px}.tools:has(#finBtn:not([hidden])) .btn[data-m]:not(.on){display:none}
+#gunRow{min-width:0}
+
+#prio button{flex:1 1 auto}#prio span{font-size:15px}.rg{min-width:0;overflow:hidden}
+#prio{flex-wrap:wrap}@media(max-width:340px){#row1{gap:4px}#row1 .btn,#row1 .rg{padding:0 8px}#fBt,#mzBt,#row1 #meBtn{width:44px;padding:0}}
+#gunRow:has(.qn) .rg{display:none}#gunRow .qn{flex:1;display:grid;place-items:center;min-height:46px;box-sizing:border-box}
+.regs:has(#gunList:not([hidden])) #prio,.regs:has(#gunList:not([hidden])) #mz{display:none}#gunList .rg{padding:0 8px;gap:6px;letter-spacing:-.05em}#gunList{margin-right:0}
+@media(max-width:340px){#prio{gap:3px;margin-right:38px}#prio button{letter-spacing:-.11em}#prio span{font-size:14px;gap:2px}#prio i{width:16px}}
 </style></head><body>
 <svg hidden aria-hidden="true"><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="m12 3 7 17-7-3.5L5 20z"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></symbol><symbol id="i-tel" viewBox="0 0 24 24"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.500v3A3 3 0 0 1 18 21 15 15 0 0 1 3 6a3 3 0 0 1 3.500-3z"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.500"/></symbol><symbol id="i-dir" viewBox="0 0 24 24"><path d="M3 6.500h6l2 2.500h10v10H3z"/></symbol><symbol id="i-tab" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.500"/><path d="M3 10h18M9 10v9"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-rul" viewBox="0 0 24 24"><path d="M3 15 15 3l6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2"/></symbol><symbol id="i-area" viewBox="0 0 24 24"><path d="M4 7 17 4l3 12-11 4z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/></symbol></svg>
 <div id="map"></div>
 <button class="btn" id="qBack" aria-label="임장 퀘스트로 돌아가기">‹ 퀘스트</button>
 <div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="meBtn">📍 내 위치</button></div>
-<div class="tools"><button class="btn" data-m="dist"><svg class="ic" aria-hidden="true"><use href="#i-rul"/></svg>거리</button><button class="btn" data-m="area"><svg class="ic" aria-hidden="true"><use href="#i-area"/></svg>면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
+<div class="tools" id="mz" hidden><button class="btn" data-m="dist"><svg class="ic" aria-hidden="true"><use href="#i-rul"/></svg>거리</button><button class="btn" data-m="area"><svg class="ic" aria-hidden="true"><use href="#i-area"/></svg>면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
 <div class="regs" id="regs" hidden></div>
 <div class="legend" id="chips"></div>
 <div id="msg" hidden></div>
@@ -68,7 +75,7 @@ const IMURL=u=>/Android/i.test(navigator.userAgent)&&/Chrome/i.test(navigator.us
 const IMLET={공실:'a',사용중:'u',거래완료:'d',접수:'j'};window.IMTK='';
 window.IMQ=(()=>{try{const q=JSON.parse(localStorage.getItem('im-q')||'[]');return Array.isArray(q)?q.filter(x=>x&&x.a&&IMLET[x.r]&&Date.now()-x.t<3*864e5):[]}catch(e){return []}})();
 window.IMQSAVE=()=>{try{localStorage.setItem('im-q',JSON.stringify(IMQ))}catch(e){}};
-window.IMPACK=open=>{const b='m-'+IMQ.filter(x=>!x.sent).map(x=>IMLET[x.r]+IMHASH(x.a)+'-').join('')+(open?'o'+IMHASH(open)+'-':'')+'t'+Date.now().toString(36);return b+'-g'+IMHASH(IMTK+b)};
+window.IMPACK=open=>{const b='m-'+IMQ.filter(x=>!x.sent).map(x=>IMLET[x.r]+IMHASH(x.a)+'-').join('')+(open?'o'+IMHASH(open)+'-':'')+(window.IMME?'p'+Math.round(IMME.y*1e5).toString(36)+'-q'+Math.round(IMME.x*1e5).toString(36)+'-':'')+'t'+Date.now().toString(36);return b+'-g'+IMHASH(IMTK+b)};
 window.IMSENT=()=>{IMQ.forEach(x=>{if(!x.sent)x.sent=Date.now()});IMQSAVE()};
 window.goQuest=function(h){const u=window.QURL+(h?'#'+h:'');if(h&&window.IMAPP===0){location.href=IMURL(u);return}if(window.IMAPP===0){setTimeout(()=>{try{window.close()}catch(e){}},120);setTimeout(()=>{if(document.visibilityState==='visible')location.href=IMURL(u)},900);return}
 if(/Android/i.test(navigator.userAgent)){/* 12/15: 주소로 열면 Claude 앱 첫 화면으로 감 → 앱을 '그대로 앞으로' 불러와 보던 임장 퀘스트로 돌아감 */location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.anthropic.claude;launchFlags=0x10200000;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}location.href=u};
@@ -80,7 +87,7 @@ const $=id=>document.getElementById(id);
 const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(t,ms)=>{const m=$('msg');m.textContent=t;m.hidden=!t;clearTimeout(say.h);if(t&&ms)say.h=setTimeout(()=>m.hidden=true,ms)};
-const COL={공실:'#1fc46e',사용중:'#ff4d4d',거래완료:'#ffb300',못봄:'#9aa6b6',패스:'#9aa6b6',기존매물:'#8b5cf6',접수:'#8b5cf6'};
+const COL={공실:'#1fc46e',사용중:'#ff4d4d',거래완료:'#ffb300',못봄:'#9aa6b6',패스:'#9aa6b6',기존매물:'#7a48e8',접수:'#7a48e8'};
 const MARK={공실:'공',사용중:'사',거래완료:'거',못봄:'못',패스:'패',기존매물:'기',접수:'접'};
 
 // 주소 뒤 #z=… (압축) 또는 #{…} (예전 방식) 읽기
@@ -102,7 +109,7 @@ sc.onerror=fallback;
 sc.onload=()=>{if(!window.kakao||!kakao.maps){fallback();return}kakao.maps.load(()=>{if(loaded)return;loaded=true;clearTimeout(tm);start()})};
 document.head.appendChild(sc);
 
-let ME=null;const GC=['#8b5cf6','#ff4d2e','#ffb300','#2f8cff'],CATC=x=>x.c!=null?GC[x.c]:'#ffffff';
+let ME=null;const GC=['#7a48e8','#ff4d2e','#ffb300','#2f8cff'],CATC=x=>x.c!=null?GC[x.c]:'#ffffff';
 async function start(){
   const D=await readHash();if(D.ap!=null)window.IMAPP=D.ap;window.addEventListener('hashchange',()=>location.reload());const K=kakao.maps,LL=(y,x)=>new K.LatLng(y,x);
   const map=new K.Map($('map'),{center:LL(36.93,127.6),level:9,mapTypeId:K.MapTypeId.HYBRID});
@@ -137,7 +144,7 @@ async function start(){
     /* 12/15 대표님: 출발점 마름모는 안 그림 (거리·선 계산에만 씀) */}
   // 갈 곳: 30곳씩 점으로 (거의 확실은 반짝), 동선 선은 다음 3곳만
   // 12/15 우선순위: 1 이번 주 새 → 2 거의 확실 → 3 의심 → 4 시장 매물 (내 매물은 들어왔을 때만 5). 줄 순서도 1→5 번호대로 (12/15 대표님)
-  const PR=[{k:'n',n:'이번 주 새',c:'#00d5ee',t:'#14202e',r:1},{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2f6bff',t:'#fff',r:4},{k:'o',n:'내 매물',c:'#8b5cf6',t:'#fff',r:5}];
+  const PR=[{k:'n',n:'이번 주 새',c:'#00d5ee',t:'#14202e',r:1},{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2459e8',t:'#fff',r:4},{k:'o',n:'내 매물',c:'#7a48e8',t:'#fff',r:5}];
   const PK=Object.fromEntries(PR.map(p=>[p.k,p])),kOf=x=>x.n?'n':x.c===1?'a':x.c===2?'b':x.c===0?'o':'m',rkOf=x=>PK[kOf(x)].r;
   /* 12/15 크래시아웃: 구분 체크는 퀘스트(D.hd)를 그대로 따름. 지도에서 바꾼 건 퀘스트 체크가 그대로인 동안만 기억. PIN: 퀘스트에서 보던 곳(D.cu)을 첫 '지금 갈 곳'으로 */
   const HK=(D.hd||[]).slice().sort().join(),HID=new Set((D.hd||[]).filter(k=>PK[k]));let PIN=D.cu||'',VIEW=D.cx||null,FOC=!!D.fo;/* VIEW: 퀘스트에서 보던, 이미 체크한 곳. FOC: 그 지번을 화면 가운데로 */try{const o=JSON.parse(localStorage.getItem('im-prio2')||'null');if(o&&o.q===HK&&Array.isArray(o.h)){HID.clear();o.h.forEach(k=>PK[k]&&HID.add(k))}}catch(e){}
@@ -161,7 +168,7 @@ async function start(){
   // 위 체크 줄: 체크한 색만 지도에 보이고, '지금 갈 곳' 순서에도 체크한 색만 들어감. 개수는 고른 지역 기준
   let REGS=new Set();const mkChips=()=>{const bx=$('prio');if(!bx)return;const A=SALL0.filter(x=>!REGS.size||REGS.has(x.g));
     bx.innerHTML=PR.map(p=>{const n=A.filter(x=>kOf(x)===p.k).length;if(p.k==='o'&&!SALL0.some(x=>kOf(x)==='o'))return '';const on=!HID.has(p.k);
-      return `<button role="checkbox" aria-checked="${on}" aria-label="${p.r}순위 ${p.n} ${n}곳" data-k="${p.k}" style="--c:${p.c};--t:${p.t}"><em>${p.r}</em><span><i>${on?'✓':''}</i>${n.toLocaleString()}</span>${p.n}</button>`}).join('')};
+      return `<button role="checkbox" aria-checked="${on}" aria-label="${p.r}순위 ${p.n} ${n}곳" data-k="${p.k}" style="--c:${p.c};--t:${p.t}"><span><i>${p.r}</i>${n.toLocaleString()}</span>${p.n}</button>`}).join('')};
   drawPage(false);
   // ===== 위 지역 탭 =====
   const GUNS=[...new Set(SALL0.map(x=>x.g).filter(Boolean))].sort((a,b)=>SALL0.filter(x=>x.g===b).length-SALL0.filter(x=>x.g===a).length);
@@ -184,9 +191,11 @@ async function start(){
   const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
     if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="row1"><span id="gunRow"></span></div><div class="rrow" id="gunList"></div><div id="prio" role="group" aria-label="우선순위 체크"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소 찾기" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
       /* 12/14 대표님 배치: 내 위치는 지역 버튼 옆, 거리·면적은 검색칸 옆 */
-      $('meBtn').innerHTML=ic('pin');$('meBtn').setAttribute('aria-label','내 위치');$('row1').insertBefore($('qBack'),$('row1').firstChild);$('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('row1').appendChild(tl);document.body.appendChild($('regs').querySelector('.srch'));
+      $('meBtn').innerHTML=ic('pin');$('meBtn').setAttribute('aria-label','내 위치');$('row1').insertBefore($('qBack'),$('row1').firstChild);$('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');{const f=document.createElement('button');f.className='btn';f.id='fBt';f.innerHTML=ic('search');f.setAttribute('aria-label','주소 찾기');$('row1').insertBefore(f,$('meBtn'));const z=document.createElement('button');z.className='btn';z.id='mzBt';z.innerHTML=ic('rul');z.setAttribute('aria-label','거리·면적 재기');z.setAttribute('aria-expanded','false');$('row1').appendChild(z);$('row1').after(tl);
+      z.onclick=()=>{tl.hidden=!tl.hidden;z.setAttribute('aria-expanded',!tl.hidden);z.classList.toggle('on',!tl.hidden);if(tl.hidden)$('finBtn').click()};
+      f.onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');f.classList.toggle('on',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()}}document.body.appendChild($('regs').querySelector('.srch'));
       let tm=null;$('qIn').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{EMD=$('qIn').value;apply(true)},350)});
-      $('qX').onclick=()=>{$('qIn').value='';EMD='';document.querySelector('.srch').classList.remove('open');document.body.classList.remove('srchOpen');apply(true)}}
+      $('qX').onclick=()=>{$('qIn').value='';EMD='';document.querySelector('.srch').classList.remove('open');$('fBt').classList.remove('on');apply(true)}}
     $('gunRow').innerHTML=`<button class="rg on${REGS.size>1?' mm':''}" data-tog="1">${esc(regTx())}${ic('down')}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
     $('gunList').innerHTML=GOPEN?GUNS.map(g=>`<button role="checkbox" aria-checked="${REGS.has(g)}" class="rg sm${REGS.has(g)?' on':''}" data-g="${esc(g)}"><i>${REGS.has(g)?'✓':''}</i>${esc(g)}<small>${cnt(g).toLocaleString()}</small></button>`).join(''):'';
     $('gunList').hidden=!GOPEN;$('regs').hidden=!GUNS.length};
@@ -208,10 +217,9 @@ async function start(){
     const dk=ME?kmOf(ME,x):null;
     const info=x.i||'',pk=PK[kOf(x)];
     c.innerHTML=`<div class="t"><span>${x.vw?'보던 곳 · <span style="color:#147a50">✓ '+esc(x.st)+' 저장됨</span>':(ci-(SALL[0]&&SALL[0].vw?1:0))===0?'지금 갈 곳':'갈 곳 '+(ci+1-(SALL[0]&&SALL[0].vw?1:0))+'번째'}</span>${dk!=null?`<span class="km">내 위치에서 ${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
-      <div class="ar"><div class="a" id="ncA">${esc(String(x.a).replace("음성군 대소면","음성군 대소읍"))}</div><button class="fnd" id="ncF" aria-label="주소 찾기">${ic('search')}</button></div><div class="i"><span class="cb" style="--c:${pk.c};--t:${pk.t}">${pk.n}</span>${esc(info)}</div>
-      <div class="r"><a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">${ic('nav')}티맵</a><a class="w" id="ncV" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${encodeURIComponent(adQ(x))}">네이버 매물</a><a class="w" id="ncR" target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${x.y},${x.x}">${ic('eye')}로드뷰</a></div>
-      <div class="r rs" role="group" aria-label="현장 결과">${[['공실','#178a5c'],['사용중','#cf3d3d'],['거래완료','#b87800'],['접수','#6a4bbb']].map(([n,k])=>`<button class="rk" data-r="${n}" aria-pressed="${!!x.vw&&String(x.st).split('+').includes(n)}" style="--k:${k}">${n}</button>`).join('')}</div>
-      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<button class="chk" id="ncC">${ic('cam')}사진·메모</button><button class="nx2" id="ncN">다음 ›</button></div>`;
+      <div class="ar"><div class="a" id="ncA">${esc(String(x.a).replace("음성군 대소면","음성군 대소읍"))}</div>${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<button class="nx2" id="ncN">다음 ›</button></div><div class="i"><span class="cb" style="--c:${pk.c};--t:${pk.t}">${pk.n}</span>${esc(info)}</div>
+      <div class="acts"><a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">${ic('nav')}<span>티맵</span></a><a id="ncR" target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${x.y},${x.x}">${ic('eye')}<span>로드뷰</span></a><a id="ncV" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${encodeURIComponent(adQ(x))}">${ic('search')}<span>네이버</span></a><button id="ncC">${ic('cam')}<span>사진·메모</span></button></div>
+      <div class="r rs" role="group" aria-label="현장 결과">${[['공실','#178a5c'],['사용중','#cf3d3d'],['거래완료','#b87800'],['접수','#6a4bbb']].map(([n,k])=>`<button class="rk" data-r="${n}" aria-pressed="${!!x.vw&&String(x.st).split('+').includes(n)}" style="--k:${k}"><i></i>${n}</button>`).join('')}</div>`;
     c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend'),sr=document.querySelector('.srch');requestAnimationFrame(()=>{if(lg)lg.style.bottom=(c.offsetHeight+28)+'px';if(sr)sr.style.bottom=(c.offsetHeight+16)+'px'})}
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));goTm($('ncG'),x);
     if(SELP)SELP.classList.remove('sel');SELP=gOv[ci]?gOv[ci].getContent():null;if(SELP)SELP.classList.add('sel');
@@ -222,7 +230,7 @@ async function start(){
     c.querySelectorAll('.rk').forEach(b=>b.onclick=()=>putRes(x,b.dataset.r));
     $('ncC').onclick=async()=>{if(BUSY)return;BUSY=true;const v=IMQ.some(q=>!q.sent)?'none':await IMASK(x.a,'');BUSY=false;
       if(v==='ok'){if(AND||IOS)goQuest();else{try{window.opener.focus()}catch(e){}say('임장 퀘스트 창에 열어 뒀어요',3000)}}else toQuest(x.a)};
-    $('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
+    
     $('ncN').onclick=()=>{PIN='';FOC=false;if(x===VIEW){VIEW=null;SALL.splice(SALL.indexOf(x),1);ci=0;drawPage('keep')}else ci=(ci+1)%SALL.length;updCard();if(!SALL.length)return;const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
   const adQ=x=>String(x.a).replace(/\s*산?\d+(-\d+)?$/,'').trim()+' '+(/창고/.test(x.i||'')?'창고':'공장')+' 매매 임대';/* 매물 자료에 광고 주소가 없어 동네 이름으로 찾음 */
@@ -255,18 +263,18 @@ async function start(){
   // 내 위치
   let me=null,first=false;
   const track=()=>{if(!navigator.geolocation){say('이 기기는 위치를 못 잡아요',2500);return}
-    navigator.geolocation.watchPosition(p=>{const ll=LL(p.coords.latitude,p.coords.longitude);ME={y:p.coords.latitude,x:p.coords.longitude};{const n=window.IMNOW&&window.IMNOW();if(n)(GR.갈곳L||[]).forEach(o=>o.setPath([ll,LL(n.y,n.x)]))}if(!track.t||Date.now()-track.t>15000){track.t=Date.now();window.IMCARD&&window.IMCARD()}
+    navigator.geolocation.watchPosition(p=>{const ll=LL(p.coords.latitude,p.coords.longitude);ME=window.IMME={y:p.coords.latitude,x:p.coords.longitude};{const n=window.IMNOW&&window.IMNOW();if(n)(GR.갈곳L||[]).forEach(o=>o.setPath([ll,LL(n.y,n.x)]))}if(!track.t||Date.now()-track.t>15000){track.t=Date.now();window.IMCARD&&window.IMCARD()}
       if(!me){const el=document.createElement('div');el.className='me';me=new K.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:60,map})}else me.setPosition(ll);
       if(first||!track.done){const tap=first;first=false;track.done=1;reMe();if(tap)midMe()}},
       e=>{if(first){first=false;say(e.code===1?'위치 권한을 허용해 주세요':'위치를 못 잡았어요',2800)}},{enableHighAccuracy:true,maximumAge:5000})};
   /* 12/15: 내 위치를 잡으면 거기서 가까운 순으로 다시 짜고, 나와 '지금 갈 곳'이 한 화면에 들어오게 넓힘 */
   /* 퀘스트에서 고른 지번을 (카드와 위 버튼을 뺀) 보이는 화면 가운데로 */
-  const focusNow=()=>{const x=window.IMNOW&&window.IMNOW();if(!x)return;map.setLevel(3);map.setCenter(LL(x.y,x.x));const c=$('nowc');map.panBy(0,Math.round(((c&&!c.hidden?c.offsetHeight+8:0)-150)/2))};window.IMFOC=()=>{if(FOC)focusNow()};setTimeout(window.IMFOC,400);
+  const focusNow=()=>{const x=window.IMNOW&&window.IMNOW();if(!x)return;map.setLevel(3);map.setCenter(LL(x.y,x.x));const c=$('nowc');map.panBy(0,Math.round(((c&&!c.hidden?c.offsetHeight+8:0)-120)/2))};window.IMFOC=()=>{if(FOC)focusNow()};setTimeout(window.IMFOC,400);
   const fitMe=()=>{if(FOC){focusNow();return}if(!ME||!window.IMNOW)return;const x=window.IMNOW();if(!x)return;const b=new K.LatLngBounds();b.extend(LL(ME.y,ME.x));b.extend(LL(x.y,x.x));const c=$('nowc');map.setBounds(b,140,50,(c&&!c.hidden?c.offsetHeight:0)+90,50)};
   window.IMFIT=fitMe;/* 체크를 바꾸면 나와 새 '지금 갈 곳'이 한 화면에 */
   const reMe=()=>{window.IMREORDER&&window.IMREORDER();fitMe()};
   /* 12/15 저녁: 📍를 누르면 내 위치가 (카드와 위 버튼을 뺀) 보이는 화면 가운데로 */
-  const midMe=()=>{if(!ME)return;if(map.getLevel()>4)map.setLevel(4);map.setCenter(LL(ME.y,ME.x));const c=$('nowc'),h=c&&!c.hidden?c.offsetHeight+8:0;map.panBy(0,Math.round((h-150)/2))};
+  const midMe=()=>{if(!ME)return;if(map.getLevel()>4)map.setLevel(4);map.setCenter(LL(ME.y,ME.x));const c=$('nowc'),h=c&&!c.hidden?c.offsetHeight+8:0;map.panBy(0,Math.round((h-120)/2))};
   $('meBtn').onclick=()=>{if(me&&ME){PIN='';VIEW=null;FOC=false;window.IMREORDER&&window.IMREORDER();midMe();say('내 위치예요. 가까운 순으로 다시 짰어요',2200)}else{first=true;track()}};
   track();
 

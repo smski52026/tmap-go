@@ -9,7 +9,7 @@
   main{padding:24px;width:100%;max-width:420px;box-sizing:border-box}
   h1{font-size:20px;margin:0 0 6px;color:#9fb3d1;font-weight:600}
   p.addr{font-size:22px;font-weight:700;margin:0 0 24px;word-break:keep-all}
-  a.b{display:block;background:#0064ff;color:#fff;text-decoration:none;font-weight:700;font-size:22px;padding:20px;border-radius:14px;margin:0 0 12px}
+  a.b{display:block;background:#0058e0;color:#fff;text-decoration:none;font-weight:700;font-size:22px;padding:20px;border-radius:14px;margin:0 0 12px}
   a.k{display:block;background:#fee500;color:#191919;text-decoration:none;font-weight:700;padding:16px;border-radius:14px;margin:0 0 12px}
   small{color:#9fb3d1;font-size:14px}
 </style>
@@ -18,21 +18,21 @@
 <main>
   <h1>목적지</h1>
   <p class="addr" id="addr">주소가 없어요</p>
-  <a class="b" id="go" href="#">🚗 티맵으로 안내 시작</a>
+  <a class="b" id="go" href="#">티맵 안내 시작</a>
   <a class="k" id="kk" href="#">카카오맵으로 보기</a>
   <small>티맵이 자동으로 안 열리면 파란 버튼을 눌러 주세요.</small>
 </main>
 <script>
 (function () {
-  var q = new URLSearchParams(location.search).get('q') || '';
+  var P = new URLSearchParams(location.search), q = P.get('q') || '', y = parseFloat(P.get('y')), x = parseFloat(P.get('x'));
+  var at = y > 33 && y < 39 && x > 124 && x < 132; // 좌표가 있으면 검색 대신 바로 길안내
   document.getElementById('addr').textContent = q || '주소가 없어요';
   var e = encodeURIComponent(q);
   var android = /Android/i.test(navigator.userAgent);
-  var tmap = android
-    ? 'intent://search?name=' + e + '#Intent;scheme=tmap;package=com.skt.tmap.ku;end'
-    : 'tmap://search?name=' + e;
+  var go = at ? 'route?goalname=' + e + '&goalx=' + x + '&goaly=' + y : 'search?name=' + e;
+  var tmap = android ? 'intent://' + go + '#Intent;scheme=tmap;package=com.skt.tmap.ku;end' : 'tmap://' + go;
   document.getElementById('go').href = tmap;
-  document.getElementById('kk').href = 'https://map.kakao.com/link/search/' + e;
+  document.getElementById('kk').href = at ? 'https://map.kakao.com/link/to/' + e + ',' + y + ',' + x : 'https://map.kakao.com/link/search/' + e;
   if (q) setTimeout(function () { location.href = tmap; }, 200);
 })();
 </script>
