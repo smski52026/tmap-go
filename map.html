@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;font-family:"Pretendard Variable",Pretendard,'Not
 .nowc .ar{display:flex;gap:8px;align-items:center}.nowc .a{flex:1;font-size:21px;font-weight:800;line-height:1.25;letter-spacing:-.04em;cursor:pointer}.nowc .i{font-size:15px;color:#56657a;margin-top:4px;line-height:1.5}
 .cb{display:inline-block;background:var(--c);color:var(--t);border-radius:7px;padding:1px 8px;margin-right:7px;font-size:14px;font-weight:700}
 .nowc .r{display:flex;gap:6px;margin-top:8px}.nowc .r>*,.nowc .fnd{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border-radius:12px;border:1px solid #d9e0e8;background:#fff;color:#101b2c;font-size:16px;font-weight:700;white-space:nowrap;letter-spacing:-.03em}.nowc .fnd{flex:none;width:46px;min-height:44px}
-.nowc .r .go{flex:1.2;background:#0064ff;border-color:#0064ff;color:#fff}.nowc .rk{border:2px solid color-mix(in srgb,var(--k) 70%,#fff)!important;background:color-mix(in srgb,var(--k) 9%,#fff)!important}.nowc .rk:active{background:var(--k)!important;color:#fff!important}
+.nowc .r .go{flex:1.2;background:#0064ff;border-color:#0064ff;color:#fff}.nowc .rk{border:2px solid color-mix(in srgb,var(--k) 70%,#fff)!important;background:color-mix(in srgb,var(--k) 9%,#fff)!important}.nowc .rk[aria-pressed=true],.nowc .rk:active{background:var(--k)!important;color:#fff!important}
 .nowc .chk{flex:1.5!important;color:#b8480a!important;border-color:#f4b48c!important;background:#fef0e7!important}.nowc .nx2{background:#1c4fc4!important;border-color:#1c4fc4!important;color:#fff!important}.nowc .pv{flex:.45!important;font-size:20px!important}
 .srch{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:none;gap:6px}.srch.open{display:flex}.srch input{flex:1;font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-radius:12px;border:2px solid #1c4fc4;background:#fff;color:#101b2c}.srch button{width:50px;border-radius:12px;border:0;background:#10284a;color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}
 .undo{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d1726;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:16px;font-weight:700}.undo span{flex:1}#ubSave{background:#ff8a3d!important}.undo button{all:unset;cursor:pointer;flex:none;background:#fff;color:#101b2c;border-radius:10px;padding:10px 14px;font-weight:700}
@@ -140,7 +140,7 @@ async function start(){
   const PR=[{k:'n',n:'이번 주 새',c:'#00d5ee',t:'#14202e',r:1},{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2f6bff',t:'#fff',r:4},{k:'o',n:'내 매물',c:'#8b5cf6',t:'#fff',r:5}];
   const PK=Object.fromEntries(PR.map(p=>[p.k,p])),kOf=x=>x.n?'n':x.c===1?'a':x.c===2?'b':x.c===0?'o':'m',rkOf=x=>PK[kOf(x)].r;
   /* 12/15 크래시아웃: 구분 체크는 퀘스트(D.hd)를 그대로 따름. 지도에서 바꾼 건 퀘스트 체크가 그대로인 동안만 기억. PIN: 퀘스트에서 보던 곳(D.cu)을 첫 '지금 갈 곳'으로 */
-  const HK=(D.hd||[]).slice().sort().join(),HID=new Set((D.hd||[]).filter(k=>PK[k]));let PIN=D.cu||'';try{const o=JSON.parse(localStorage.getItem('im-prio2')||'null');if(o&&o.q===HK&&Array.isArray(o.h)){HID.clear();o.h.forEach(k=>PK[k]&&HID.add(k))}}catch(e){}
+  const HK=(D.hd||[]).slice().sort().join(),HID=new Set((D.hd||[]).filter(k=>PK[k]));let PIN=D.cu||'',VIEW=D.cx||null,FOC=!!D.fo;/* VIEW: 퀘스트에서 보던, 이미 체크한 곳. FOC: 그 지번을 화면 가운데로 */try{const o=JSON.parse(localStorage.getItem('im-prio2')||'null');if(o&&o.q===HK&&Array.isArray(o.h)){HID.clear();o.h.forEach(k=>PK[k]&&HID.add(k))}}catch(e){}
   const saveHid=()=>{try{localStorage.setItem('im-prio2',JSON.stringify({q:HK,h:[...HID]}))}catch(e){}};
   if(HID.size>=PR.length)HID.clear();const onOf=x=>!HID.has(kOf(x));let ci=0;const DSIG=location.hash.length+'.'+location.hash.slice(-24);let DONE=[];try{const o=JSON.parse(localStorage.getItem('im-done')||'null');if(o&&o.k===DSIG&&Array.isArray(o.a))DONE=o.a}catch(e){}
   const keepDone=()=>{try{localStorage.setItem('im-done',JSON.stringify({k:DSIG,a:DONE}))}catch(e){}};IMTK=String(D.tk||'');{const has=new Set((D.s||[]).map(x=>x.a));IMQ=IMQ.filter(q=>!(q.sent&&D.ts>q.sent&&!has.has(q.a)));IMQ.forEach(q=>{if(q.sent&&D.ts>q.sent+4000&&has.has(q.a))q.sent=0});IMQSAVE()}
@@ -178,9 +178,9 @@ async function start(){
   const RG=(D.rg||[]).filter(g=>GUNS.includes(g)),RK=(D.rg||[]).join(',');REGS=new Set(RG.length?RG:[REG0]);
   try{const o=JSON.parse(localStorage.getItem('im-regs')||'null'),s=o&&o.q===RK?(o.r||[]).filter(g=>GUNS.includes(g)):[];if(s.length&&(RK||s.includes(REG0)))REGS=new Set(s);localStorage.setItem('im-regs',JSON.stringify({q:RK,r:[...REGS]}))}catch(e){}
   const regTx=()=>{const a=GUNS.filter(g=>REGS.has(g));return a.length>1?a[0]+'+'+(a.length-1):a[0]||''};
-  const qOk=x=>{const q=EMD.replace(/\s+/g,' ').trim();if(!q)return true;const a=(x.a||'').replace(/\s+/g,'');return q.split(' ').every(w=>a.includes(w))};
+  const qOk=x=>{const q=EMD.replace(/대소읍/g,'대소면').replace(/\s+/g,' ').trim();if(!q)return true;const a=(x.a||'').replace(/\s+/g,'');return q.split(' ').every(w=>a.includes(w))};
   const pick=()=>{const find=!!EMD.trim(),arr=SALL0.filter(x=>REGS.has(x.g)&&qOk(x)&&(find||onOf(x)));/* 주소를 찾을 때는 체크를 꺼 둔 색도 찾아 줌 */
-    SALL=byPrio(arr);ci=0;if(PIN&&!find){const i=SALL.findIndex(x=>x.a===PIN);if(i>0)SALL.unshift(SALL.splice(i,1)[0])}};
+    SALL=byPrio(arr);ci=0;if(PIN&&!find){const i=SALL.findIndex(x=>x.a===PIN);if(i>0)SALL.unshift(SALL.splice(i,1)[0])}if(VIEW&&!find)SALL.unshift(VIEW)};
   const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
     if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="row1"><span id="gunRow"></span></div><div class="rrow" id="gunList"></div><div id="prio" role="group" aria-label="우선순위 체크"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소 찾기" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
       /* 12/14 대표님 배치: 내 위치는 지역 버튼 옆, 거리·면적은 검색칸 옆 */
@@ -207,23 +207,23 @@ async function start(){
     const x=SALL[ci],q=encodeURIComponent(x.a);
     const dk=ME?kmOf(ME,x):null;
     const info=x.i||'',pk=PK[kOf(x)];
-    c.innerHTML=`<div class="t">${ci===0?'지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}${dk!=null?`<span class="km">내 위치에서 ${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
-      <div class="ar"><div class="a" id="ncA">${esc(x.a)}</div><button class="fnd" id="ncF" aria-label="주소 찾기">${ic('search')}</button></div><div class="i"><span class="cb" style="--c:${pk.c};--t:${pk.t}">${pk.n}</span>${esc(info)}</div>
+    c.innerHTML=`<div class="t"><span>${x.vw?'보던 곳 · <span style="color:#147a50">✓ '+esc(x.st)+' 저장됨</span>':(ci-(SALL[0]&&SALL[0].vw?1:0))===0?'지금 갈 곳':'갈 곳 '+(ci+1-(SALL[0]&&SALL[0].vw?1:0))+'번째'}</span>${dk!=null?`<span class="km">내 위치에서 ${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
+      <div class="ar"><div class="a" id="ncA">${esc(String(x.a).replace("음성군 대소면","음성군 대소읍"))}</div><button class="fnd" id="ncF" aria-label="주소 찾기">${ic('search')}</button></div><div class="i"><span class="cb" style="--c:${pk.c};--t:${pk.t}">${pk.n}</span>${esc(info)}</div>
       <div class="r"><a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">${ic('nav')}티맵</a><a class="w" id="ncV" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${encodeURIComponent(adQ(x))}">네이버 매물</a><a class="w" id="ncR" target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${x.y},${x.x}">${ic('eye')}로드뷰</a></div>
-      <div class="r rs" role="group" aria-label="현장 결과">${[['공실','#178a5c'],['사용중','#cf3d3d'],['거래완료','#b87800'],['접수','#6a4bbb']].map(([n,k])=>`<button class="rk" data-r="${n}" style="--k:${k}">${n}</button>`).join('')}</div>
+      <div class="r rs" role="group" aria-label="현장 결과">${[['공실','#178a5c'],['사용중','#cf3d3d'],['거래완료','#b87800'],['접수','#6a4bbb']].map(([n,k])=>`<button class="rk" data-r="${n}" aria-pressed="${!!x.vw&&String(x.st).split('+').includes(n)}" style="--k:${k}">${n}</button>`).join('')}</div>
       <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<button class="chk" id="ncC">${ic('cam')}사진·메모</button><button class="nx2" id="ncN">다음 ›</button></div>`;
     c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend'),sr=document.querySelector('.srch');requestAnimationFrame(()=>{if(lg)lg.style.bottom=(c.offsetHeight+28)+'px';if(sr)sr.style.bottom=(c.offsetHeight+16)+'px'})}
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));goTm($('ncG'),x);
     if(SELP)SELP.classList.remove('sel');SELP=gOv[ci]?gOv[ci].getContent():null;if(SELP)SELP.classList.add('sel');
     $('ncR').onclick=()=>{if(x.z)say('지번 위치를 못 찾아서 근처 길이 나올 수 있어요',3500)};
-    /* 리 중심으로 찍힌 곳은 실제 지번 자리로 점과 선을 옮김 */if((x.z||!D.pv)&&!x.gk){const k=ci;geoOf(x.a).then(g=>{if(!g||x.gk)return;x.gk=1;if(kmOf(x,g)<.03)return;x.y=g.y;x.x=g.x;x.z=0;if(SALL[k]===x&&gOv[k])gOv[k].setPosition(LL(g.y,g.x));if(SALL[ci]===x){pop.setMap(null);updCard()}})}
+    /* 리 중심으로 찍힌 곳은 실제 지번 자리로 점과 선을 옮김 */if((x.z||!D.pv)&&!x.gk){const k=ci;geoOf(x.a).then(g=>{if(!g||x.gk)return;x.gk=1;if(kmOf(x,g)<.03)return;x.y=g.y;x.x=g.x;x.z=0;if(SALL[k]===x&&gOv[k])gOv[k].setPosition(LL(g.y,g.x));if(SALL[ci]===x){pop.setMap(null);updCard();window.IMFOC&&window.IMFOC()}})}
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
     // 결과는 여기서 바로 저장. 퀘스트 창과 이어져 있으면 지도에 그대로 있고, 아니면 퀘스트가 열려 저장을 물음
     c.querySelectorAll('.rk').forEach(b=>b.onclick=()=>putRes(x,b.dataset.r));
     $('ncC').onclick=async()=>{if(BUSY)return;BUSY=true;const v=IMQ.some(q=>!q.sent)?'none':await IMASK(x.a,'');BUSY=false;
       if(v==='ok'){if(AND||IOS)goQuest();else{try{window.opener.focus()}catch(e){}say('임장 퀘스트 창에 열어 뒀어요',3000)}}else toQuest(x.a)};
     $('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
-    $('ncN').onclick=()=>{PIN='';ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
+    $('ncN').onclick=()=>{PIN='';FOC=false;if(x===VIEW){VIEW=null;SALL.splice(SALL.indexOf(x),1);ci=0;drawPage('keep')}else ci=(ci+1)%SALL.length;updCard();if(!SALL.length)return;const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
   const adQ=x=>String(x.a).replace(/\s*산?\d+(-\d+)?$/,'').trim()+' '+(/창고/.test(x.i||'')?'창고':'공장')+' 매매 임대';/* 매물 자료에 광고 주소가 없어 동네 이름으로 찾음 */
   /* 퀘스트로 가면서 담아 둔 결과를 같이 보냄. 인터넷 창은 주소로, Claude 앱은 주소를 못 받아서 복사 → 붙여넣기 */
@@ -235,13 +235,13 @@ async function start(){
   const ub=$('undo');let ut=0,LAST=null;
   const bar=()=>{const n=IMQ.filter(q=>!q.sent).length,nc=$('nowc');ub.hidden=!LAST&&!n;if(ub.hidden)return;ub.style.bottom=((nc.hidden?0:nc.offsetHeight)+16)+'px';
     ub.querySelector('span').textContent=LAST?'‘'+LAST.r+'’ '+(LAST.ok?'저장했어요':'체크했어요'):'아직 저장 전 '+n+'곳';$('ubUndo').hidden=!LAST;$('ubSave').hidden=!n;$('ubSave').textContent=n>1||!LAST?n+'곳 저장':'저장'};
-  const putRes=async(x,r)=>{if(BUSY)return;const i=SALL.indexOf(x),j=SALL0.indexOf(x);if(j>=0)SALL0.splice(j,1);if(i>=0){SALL.splice(i,1);if(ci>i||ci>=SALL.length)ci=Math.max(0,ci-1)}if(PIN===x.a)PIN='';
+  const putRes=async(x,r)=>{if(BUSY)return;const i=SALL.indexOf(x),j=SALL0.indexOf(x);if(j>=0)SALL0.splice(j,1);if(i>=0){SALL.splice(i,1);if(ci>i||ci>=SALL.length)ci=Math.max(0,ci-1)}if(PIN===x.a)PIN='';FOC=false;const wasV=x===VIEW;if(wasV)VIEW=null;
     const q={a:x.a,r,t:Date.now(),sent:0};IMQ=IMQ.filter(y=>y.a!==x.a).concat(q);IMQSAVE();const L=LAST={x,r,j,q,ok:false};
     mkChips();drawPage('keep');updCard();if(SALL[ci])map.panTo(LL(SALL[ci].y,SALL[ci].x));bar();clearTimeout(ut);ut=setTimeout(()=>{LAST=null;bar()},9000);
     if(putRes.off)return;const v=await IMASK(x.a,r);if(v==='none'){putRes.off=1;return}if(v!=='ok'||!IMQ.includes(q))return;
     IMQ=IMQ.filter(y=>y!==q);IMQSAVE();DONE.push(x.a);keepDone();L.ok=true;bar()};
   $('ubUndo').onclick=async()=>{const L=LAST;if(!L)return;if(L.ok){const u=await IMASK(L.x.a,'취소');if(u!=='ok'){say('되돌리지 못했어요. 퀘스트에서 고쳐 주세요',3500);return}}
-    IMQ=IMQ.filter(y=>y!==L.q);IMQSAVE();DONE=DONE.filter(a=>a!==L.x.a);keepDone();SALL0.splice(Math.max(0,L.j),0,L.x);SALL.splice(ci,0,L.x);LAST=null;mkChips();drawPage('keep');updCard();bar();say('되돌렸어요',1800)};
+    IMQ=IMQ.filter(y=>y!==L.q);IMQSAVE();DONE=DONE.filter(a=>a!==L.x.a);keepDone();if(L.j>=0)SALL0.splice(L.j,0,L.x);else if(L.x.vw)VIEW=L.x;SALL.splice(L.x.vw?0:ci,0,L.x);if(L.x.vw)ci=0;LAST=null;mkChips();drawPage('keep');updCard();bar();say('되돌렸어요',1800)};
   $('ubSave').onclick=()=>{LAST=null;toQuest('')};
   setTimeout(bar,0);
   window.IMCARD=updCard;window.IMNOW=()=>SALL[ci]||null;updCard();
@@ -260,12 +260,14 @@ async function start(){
       if(first||!track.done){const tap=first;first=false;track.done=1;reMe();if(tap)midMe()}},
       e=>{if(first){first=false;say(e.code===1?'위치 권한을 허용해 주세요':'위치를 못 잡았어요',2800)}},{enableHighAccuracy:true,maximumAge:5000})};
   /* 12/15: 내 위치를 잡으면 거기서 가까운 순으로 다시 짜고, 나와 '지금 갈 곳'이 한 화면에 들어오게 넓힘 */
-  const fitMe=()=>{if(!ME||!window.IMNOW)return;const x=window.IMNOW();if(!x)return;const b=new K.LatLngBounds();b.extend(LL(ME.y,ME.x));b.extend(LL(x.y,x.x));const c=$('nowc');map.setBounds(b,140,50,(c&&!c.hidden?c.offsetHeight:0)+90,50)};
+  /* 퀘스트에서 고른 지번을 (카드와 위 버튼을 뺀) 보이는 화면 가운데로 */
+  const focusNow=()=>{const x=window.IMNOW&&window.IMNOW();if(!x)return;map.setLevel(3);map.setCenter(LL(x.y,x.x));const c=$('nowc');map.panBy(0,Math.round(((c&&!c.hidden?c.offsetHeight+8:0)-150)/2))};window.IMFOC=()=>{if(FOC)focusNow()};setTimeout(window.IMFOC,400);
+  const fitMe=()=>{if(FOC){focusNow();return}if(!ME||!window.IMNOW)return;const x=window.IMNOW();if(!x)return;const b=new K.LatLngBounds();b.extend(LL(ME.y,ME.x));b.extend(LL(x.y,x.x));const c=$('nowc');map.setBounds(b,140,50,(c&&!c.hidden?c.offsetHeight:0)+90,50)};
   window.IMFIT=fitMe;/* 체크를 바꾸면 나와 새 '지금 갈 곳'이 한 화면에 */
   const reMe=()=>{window.IMREORDER&&window.IMREORDER();fitMe()};
   /* 12/15 저녁: 📍를 누르면 내 위치가 (카드와 위 버튼을 뺀) 보이는 화면 가운데로 */
   const midMe=()=>{if(!ME)return;if(map.getLevel()>4)map.setLevel(4);map.setCenter(LL(ME.y,ME.x));const c=$('nowc'),h=c&&!c.hidden?c.offsetHeight+8:0;map.panBy(0,Math.round((h-150)/2))};
-  $('meBtn').onclick=()=>{if(me&&ME){PIN='';window.IMREORDER&&window.IMREORDER();midMe();say('내 위치예요. 가까운 순으로 다시 짰어요',2200)}else{first=true;track()}};
+  $('meBtn').onclick=()=>{if(me&&ME){PIN='';VIEW=null;FOC=false;window.IMREORDER&&window.IMREORDER();midMe();say('내 위치예요. 가까운 순으로 다시 짰어요',2200)}else{first=true;track()}};
   track();
 
   // 거리·면적 재기
