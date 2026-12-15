@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .pin.nx{width:22px;height:22px;font-size:0;border:4px solid #ef6a1c;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.6)}.pin.nx.now{width:28px;height:28px;border-width:5px;animation:pl 1.4s infinite}
 @keyframes pl{0%{box-shadow:0 0 0 2px #fff,0 0 0 0 rgba(239,106,28,.7)}100%{box-shadow:0 0 0 2px #fff,0 0 0 16px rgba(239,106,28,0)}}
 .pin.st{width:16px;height:16px;border-radius:4px;transform:rotate(45deg);font-size:0}
-.me{width:18px;height:18px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 7px rgba(47,140,255,.3)}
+.me{width:22px;height:22px;border-radius:50%;background:#ff1f1f;border:3px solid #fff;box-shadow:0 0 0 8px rgba(255,31,31,.3),0 1px 6px rgba(0,0,0,.6);pointer-events:none}
 .pop{position:relative;background:#fff;color:#14202e;border-radius:12px;padding:10px 12px;min-width:220px;max-width:280px;box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:13px;line-height:1.45;margin-bottom:22px}
 .pop b{font-size:15px;display:block;padding-right:22px}.pop .x{all:unset;cursor:pointer;position:absolute;right:8px;top:6px;font-size:18px;color:#5b6878}
 .pop .r{display:flex;gap:6px;margin-top:8px}.pop a{flex:1;text-align:center;padding:9px 4px;border-radius:8px;font-weight:800;text-decoration:none;font-size:13px}
@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 .nowc .r{display:flex;gap:8px;margin-top:10px}.nowc .r a,.nowc .r button{all:unset;cursor:pointer;flex:1;text-align:center;min-height:50px;line-height:50px;border-radius:12px;font-weight:800;font-size:18px}
 .nowc .r.rs{gap:6px}.nowc .r .rk{background:var(--k);color:#fff;font-size:17px}
 .nowc .hint{font-size:12px;color:#5b6878;margin-top:6px;text-align:center}
-.nowc .r .go{background:#0064ff;color:#fff}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
+.nowc .r .go{background:#0064ff;color:#fff;font-size:17px;white-space:nowrap}.nowc .r .call{background:#178a5c;color:#fff}.nowc .r .nx2{background:#eef2f6;color:#14202e;flex:.7}.nowc .r .pv{background:#eef2f6;color:#14202e;flex:.35}
 body.hasCard .legend{bottom:240px}
 [hidden]{display:none!important}
 .cap{visibility:hidden}.regs .rg{white-space:nowrap}.regs{right:10px!important}.bar{display:none!important}
@@ -118,7 +118,7 @@ async function readHash(){
 const fallback=()=>{if(loaded)return;loaded=true;location.replace('map-esri.html?k=0'+location.hash)};
 let loaded=false;const tm=setTimeout(fallback,20000);
 const sc=document.createElement('script');
-sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&libraries=clusterer&autoload=false';
+sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_KEY+'&libraries=clusterer,services&autoload=false';
 sc.onerror=fallback;
 sc.onload=()=>{if(!window.kakao||!kakao.maps){fallback();return}kakao.maps.load(()=>{if(loaded)return;loaded=true;clearTimeout(tm);start()})};
 document.head.appendChild(sc);
@@ -130,13 +130,24 @@ async function start(){
   map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
   // 위성지도 고정 (일반지도·지적도 버튼 없앰)
   const bounds=new K.LatLngBounds();let nb=0;
+  // 12/15 바로 안내: 티맵을 '검색'이 아니라 '길안내'로 엶 (출발은 티맵이 지금 위치로 잡음). 지번 좌표를 확인한 곳만, 아니면 예전처럼 주소 검색
+  const UA=navigator.userAgent,AND=/Android/i.test(UA),IOS=/iPhone|iPad|iPod/i.test(UA),GEO=new Map();let GC0=null;try{GC0=new K.services.Geocoder()}catch(e){}
+  const geoOf=a=>{if(GEO.has(a))return GEO.get(a);const jb=(String(a).match(/(산?\d+(?:-\d+)?)$/)||[])[1]||'';
+    const one=q=>new Promise(ok=>{if(!GC0||!jb)return ok(null);const tm=setTimeout(()=>ok(null),5000);try{GC0.addressSearch(q,(rs,st)=>{clearTimeout(tm);if(st!==K.services.Status.OK)return ok(null);
+      const h=(rs||[]).find(x=>{const d=x.address;if(!d||!d.main_address_no)return false;return (d.mountain_yn==='Y'?'산':'')+d.main_address_no+(d.sub_address_no?'-'+d.sub_address_no:'')===jb});ok(h?{y:+h.y,x:+h.x}:null)})}catch(e){clearTimeout(tm);ok(null)}});
+    const p=one(a).then(v=>v||(/대소[읍면]/.test(a)?one(/대소읍/.test(a)?a.replace('대소읍','대소면'):a.replace('대소면','대소읍')):null));GEO.set(a,p);return p};
+  const goTm=(el,x)=>{if(!el)return;const q=encodeURIComponent(x.a),page='index.html?q='+q;el.href=page;el.target='_blank';if(!AND&&!IOS)return;
+    const set=g=>{const s='goalname='+q+'&goalx='+g.x+'&goaly='+g.y;el.removeAttribute('target');
+      el.href=AND?'intent://route?'+s+'#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url='+encodeURIComponent(new URL(page,location.href).href)+';end':'tmap://route?'+s};
+    if(D.pv&&!x.z)set(x);/* 퀘스트가 지번 좌표라고 알려 준 곳 */
+    geoOf(x.a).then(g=>{if(g)set(g)})};
   // 말풍선
   const pop=new K.CustomOverlay({yAnchor:1,zIndex:50});
   const short=a=>String(a||'').replace(/^(충청북도|충청남도|경기도)\s*/,'');
   const openPop=(x,label,pos)=>{
     const el=document.createElement('div');el.className='pop';const q=encodeURIComponent(x.a);
-    el.innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(label)}. ${esc(short(x.a))}</b>${x.st?`<div style="color:${COL[x.st]||'#178a5c'};font-weight:800">${esc(x.st)}</div>`:''}<div class="r"><a style="background:#0064ff;color:#fff" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a><a style="background:#fee500;color:#191919" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오</a><a style="background:#03c75a;color:#fff" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버</a></div>`;
-    el.querySelector('.x').onclick=e=>{e.stopPropagation();pop.setMap(null)};
+    el.innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(label)}. ${esc(short(x.a))}</b>${x.st?`<div style="color:${COL[x.st]||'#178a5c'};font-weight:800">${esc(x.st)}</div>`:''}<div class="r"><a style="background:#0064ff;color:#fff" target="_blank" rel="noopener" data-tm="1" href="index.html?q=${q}">🚗 바로 안내</a><a style="background:#fee500;color:#191919" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오</a></div>`;
+    goTm(el.querySelector('[data-tm]'),x);el.querySelector('.x').onclick=e=>{e.stopPropagation();pop.setMap(null)};
     el.addEventListener('mousedown',e=>e.stopPropagation());el.addEventListener('touchstart',e=>e.stopPropagation());
     pop.setContent(el);pop.setPosition(pos);pop.setMap(map);
   };
@@ -204,9 +215,10 @@ async function start(){
     const info=[['내 매물','거의 확실','의심','시장 매물'][x.c]||'',x.i||''].filter(Boolean).join(' · ');
     c.innerHTML=`<div class="t">${ci===0?'🚩 지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}<span class="sp"></span>${dk!=null?`<span style="color:#1d4ea0">${ME?'내 위치에서 ':''}${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
       <div class="ar"><div class="a" id="ncA">${esc(x.a)}</div><button class="fnd" id="ncF" aria-label="주소 찾기">🔍 찾기</button></div><div class="i">${x.n?'<span class="nb">이번 주 새</span>':''}${esc(info)}</div>
-      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a><button class="chk" id="ncC">✅ 퀘스트에서 체크</button><button class="nx2" id="ncN">다음 ›</button></div><div class="r rs"${CHKO?'':' hidden'}><button class="rk" data-r="공실" style="--k:#178a5c">공실</button><button class="rk" data-r="사용중" style="--k:#d64545">사용중</button><button class="rk" data-r="접수" style="--k:#7a5cc7">접수</button><button class="rk" data-r="" style="--k:#46566b">그 외 ›</button></div>`;
+      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 바로 안내</a><button class="chk" id="ncC">✅ 퀘스트에서 체크</button><button class="nx2" id="ncN">다음 ›</button></div><div class="r rs"${CHKO?'':' hidden'}><button class="rk" data-r="공실" style="--k:#178a5c">공실</button><button class="rk" data-r="사용중" style="--k:#d64545">사용중</button><button class="rk" data-r="접수" style="--k:#7a5cc7">접수</button><button class="rk" data-r="" style="--k:#46566b">그 외 ›</button></div>`;
     c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend'),sr=document.querySelector('.srch');requestAnimationFrame(()=>{if(lg)lg.style.bottom=(c.offsetHeight+28)+'px';if(sr)sr.style.bottom=(c.offsetHeight+16)+'px'})}
-    const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));
+    const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));goTm($('ncG'),x);
+    /* 리 중심으로 찍힌 곳은 실제 지번 자리로 점과 선을 옮김 */if((x.z||!D.pv)&&!x.gk){const k=ci;geoOf(x.a).then(g=>{if(!g||x.gk)return;x.gk=1;if(kmOf(x,g)<.03)return;x.y=g.y;x.x=g.x;x.z=0;if(SALL[k]===x&&gOv[k])gOv[k].setPosition(LL(g.y,g.x));if(SALL[ci]===x){pop.setMap(null);updCard()}})}
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
     // 체크는 임장 퀘스트에서: 연 창이 있으면 그 창에 주소를 보내고, 없으면(휴대폰 등) 주소를 복사해 임장 퀘스트를 엶
     // 결과는 임장 퀘스트에 저장: 연 창이 있으면 그 창으로 보내고, 없으면(휴대폰) 복사한 뒤 임장 퀘스트를 엶
@@ -234,7 +246,7 @@ async function start(){
   // 내 위치
   let me=null,first=false;
   const track=()=>{if(!navigator.geolocation){say('이 기기는 위치를 못 잡아요',2500);return}
-    navigator.geolocation.watchPosition(p=>{const ll=LL(p.coords.latitude,p.coords.longitude);ME={y:p.coords.latitude,x:p.coords.longitude};if(!track.t||Date.now()-track.t>15000){track.t=Date.now();window.IMCARD&&window.IMCARD()}
+    navigator.geolocation.watchPosition(p=>{const ll=LL(p.coords.latitude,p.coords.longitude);ME={y:p.coords.latitude,x:p.coords.longitude};{const n=window.IMNOW&&window.IMNOW();if(n)(GR.갈곳L||[]).forEach(o=>o.setPath([ll,LL(n.y,n.x)]))}if(!track.t||Date.now()-track.t>15000){track.t=Date.now();window.IMCARD&&window.IMCARD()}
       if(!me){const el=document.createElement('div');el.className='me';me=new K.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:60,map})}else me.setPosition(ll);
       if(first||!track.done){first=false;track.done=1;reMe()}},
       e=>{if(first){first=false;say(e.code===1?'위치 권한을 허용해 주세요':'위치를 못 잡았어요',2800)}},{enableHighAccuracy:true,maximumAge:5000})};
@@ -294,7 +306,7 @@ async function initAll(map,K,LL,getMode,nb){
       ${price?`<div style="font-weight:800;margin-top:6px">${esc(price)}</div>`:''}${(r.fl||r.ld)?`<div>${r.fl?'건물 '+esc(r.fl):''}${r.fl&&r.ld?' · ':''}${r.ld?'대지 '+esc(r.ld):''}</div>`:''}
       ${r.nm?`<div>${esc(r.nm)}</div>`:''}${r.tel?`<div>☎ <a href="tel:${esc(r.tel.replace(/[^0-9]/g,''))}" style="all:unset;color:#1d4ea0;font-weight:800;cursor:pointer">${esc(r.tel)}</a></div>`:''}
       ${r.memo?`<div class="m">${esc(r.memo)}</div>`:''}${r.acc?'':'<div class="m">위치는 리 중심(대략)</div>'}
-      <div class="r"><a style="background:#0064ff;color:#fff" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a><a style="background:#fee500;color:#191919" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오</a><a style="background:#03c75a;color:#fff" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버</a></div>`;
+      <div class="r"><a style="background:#0064ff;color:#fff" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 티맵</a><a style="background:#fee500;color:#191919" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오</a></div>`;
     el.querySelector('.x').onclick=e=>{e.stopPropagation();pop.setMap(null)};el.addEventListener('mousedown',e=>e.stopPropagation());el.addEventListener('touchstart',e=>e.stopPropagation());
     pop.setContent(el);pop.setPosition(LL(r.y,r.x));pop.setMap(map)};
   const cl=new K.MarkerClusterer({map,averageCenter:true,minLevel:8,gridSize:50,styles:[{width:'38px',height:'38px',background:'rgba(20,32,46,.85)',border:'2px solid #fff',borderRadius:'50%',color:'#fff',textAlign:'center',lineHeight:'34px',fontWeight:'800',fontSize:'13px'}]});
