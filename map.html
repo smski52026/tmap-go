@@ -219,7 +219,7 @@ async function start(){
     const info=x.i||'',pk=PK[kOf(x)];
     c.innerHTML=`<div class="t"><span>${x.vw?'보던 곳 · <span style="color:#147a50">✓ '+esc(x.st)+' 저장됨</span>':(ci-(SALL[0]&&SALL[0].vw?1:0))===0?'지금 갈 곳':'갈 곳 '+(ci+1-(SALL[0]&&SALL[0].vw?1:0))+'번째'}</span>${dk!=null?`<span class="km">내 위치에서 ${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
       <div class="ar"><div class="a" id="ncA">${esc(String(x.a).replace("음성군 대소면","음성군 대소읍"))}</div>${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<button class="nx2" id="ncN">다음 ›</button></div><div class="i"><span class="cb" style="--c:${pk.c};--t:${pk.t}">${pk.n}</span>${esc(info)}</div>
-      <div class="acts"><a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">${ic('nav')}<span>티맵</span></a><a id="ncR" target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${x.y},${x.x}">${ic('eye')}<span>로드뷰</span></a><a id="ncV" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${encodeURIComponent(adQ(x))}">${ic('search')}<span>네이버</span></a><button id="ncC">${ic('cam')}<span>사진·메모</span></button></div>
+      <div class="acts"><a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">${ic('nav')}<span>티맵</span></a><a id="ncR" target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${x.y},${x.x}">${ic('eye')}<span>로드뷰</span></a><a id="ncV" target="_blank" rel="noopener" href="${nvUrl(x)}">${ic('search')}<span>네이버</span></a><button id="ncC">${ic('cam')}<span>사진·메모</span></button></div>
       <div class="r rs" role="group" aria-label="현장 결과">${[['공실','#178a5c'],['사용중','#cf3d3d'],['거래완료','#b87800'],['접수','#6a4bbb']].map(([n,k])=>`<button class="rk" data-r="${n}" aria-pressed="${!!x.vw&&String(x.st).split('+').includes(n)}" style="--k:${k}"><i></i>${n}</button>`).join('')}</div>`;
     c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend'),sr=document.querySelector('.srch');requestAnimationFrame(()=>{if(lg)lg.style.bottom=(c.offsetHeight+28)+'px';if(sr)sr.style.bottom=(c.offsetHeight+16)+'px'})}
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));goTm($('ncG'),x);
@@ -234,7 +234,9 @@ async function start(){
     
     $('ncN').onclick=()=>{PIN='';FOC=false;if(x===VIEW){VIEW=null;SALL.splice(SALL.indexOf(x),1);ci=0;drawPage('keep')}else ci=(ci+1)%SALL.length;updCard();if(!SALL.length)return;const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
-  const adQ=x=>String(x.a).replace(/\s*산?\d+(-\d+)?$/,'').trim()+' '+(/창고/.test(x.i||'')?'창고':'공장')+' 매매 임대';/* 매물 자료에 광고 주소가 없어 동네 이름으로 찾음 */
+  /* 네이버부동산 지도(대표님이 준 주소 모양). center = 경도-위도를 (값+200)*1e7 뒤 62진수로. E02=공장·창고, A1 매매, B2 월세 */
+  const n62=v=>{let n=Math.round((v+200)*1e7),o='';while(n){o='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'[n%62]+o;n=Math.floor(n/62)}return o};
+  const nvUrl=x=>'https://fin.land.naver.com/map?center='+n62(+x.x)+'-'+n62(+x.y)+'&zoom=15&tradeTypes=A1-B2&realEstateTypes=E02&mapType=satellite';
   /* 퀘스트로 가면서 담아 둔 결과를 같이 보냄. 인터넷 창은 주소로, Claude 앱은 주소를 못 받아서 복사 → 붙여넣기 */
   const toQuest=open=>{const n=IMQ.filter(q=>!q.sent).length,h=n||open?IMPACK(open):'';
     if(n)try{navigator.clipboard.writeText('임장지도 결과 '+n+'곳 '+IMPACK('')).catch(()=>{})}catch(e){}
