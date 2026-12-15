@@ -86,6 +86,10 @@ body.hasCard .legend{bottom:240px}
 #chips{display:none!important}#msg{top:128px!important}#regs{pointer-events:none}#regs button{pointer-events:auto}
 .nowc .cb{display:inline-block;background:var(--c);color:var(--t);font-size:14px;font-weight:800;border-radius:6px;padding:1px 8px;margin-right:6px}
 .rg.sm i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:6px;border-radius:5px;background:#fff;color:#14202e;border:1.5px solid #9aa6b6;box-sizing:border-box;font-style:normal;font-size:15px;font-weight:900;line-height:1}.rg.sm{display:inline-flex;align-items:center;border-width:2px;box-sizing:border-box;min-height:40px}#row1 .rg.mm{font-size:14px!important;padding:10px 6px!important;letter-spacing:-.04em}
+.nowc .r{margin-top:8px}.nowc .r a,.nowc .r button{min-width:0;min-height:48px;line-height:48px;white-space:nowrap;font-size:16px;box-sizing:border-box}.nowc .r .go{flex:1.15}.nowc .r .w{border:2px solid #cfd6df;line-height:44px;color:#14202e}
+.nowc .r .rk{background:#fff;color:var(--k);border:2px solid var(--k);line-height:44px;font-size:16px}.nowc .r .rk:active{background:var(--k);color:#fff}.nowc .r .chk{font-size:16px!important}.nowc .r button:focus-visible,.nowc .r a:focus-visible{outline:3px solid #ef6a1c}
+.pin.sel{outline:4px solid #ef6a1c;outline-offset:2px}
+.undo{position:absolute;z-index:26;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#14202e;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;font-size:16px;font-weight:700}.undo[hidden]{display:none}.undo button{all:unset;cursor:pointer;flex:none;background:#fff;color:#14202e;border-radius:9px;padding:9px 14px;font-weight:800}
 </style></head><body>
 <div id="map"></div>
 <button class="btn" id="qBack" aria-label="임장 퀘스트로 돌아가기">‹ 퀘스트</button>
@@ -95,6 +99,7 @@ body.hasCard .legend{bottom:240px}
 <div class="legend" id="chips"></div>
 <div id="msg" hidden></div>
 <div class="nowc" id="nowc" hidden></div>
+<div class="undo" id="undo" role="status" hidden><span></span><button>되돌리기</button></div>
 <div class="panel" id="fp" hidden><h3>🔍 매물 필터<span class="sp"></span><span id="fCnt" style="font-size:13px;color:#5b6878"></span><button class="close" data-x="fp">×</button></h3>
  <div class="fg"><label>종류</label><div class="tg" id="fCat"></div></div>
  <div class="fg"><label>구분</label><div class="tg" id="fGb"></div></div>
@@ -107,7 +112,16 @@ body.hasCard .legend{bottom:240px}
 // 12/15: 퀘스트로 갈 때 안드로이드는 브라우저가 아니라 Claude 앱의 임장 퀘스트로 엶 (앱이 없으면 브라우저)
 window.QURL='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz';/* 12/15 2차: 퀘스트를 크롬에서 열었으면(ap=0) 앱을 부르지 않고 이 지도 탭을 닫아 보던 퀘스트 탭으로 돌아감. 고른 주소도 같이 보냄 */
 window.IMAPP=null;window.IMSEND=function(a,r){let ok=false;try{if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'IMJANG_GOTO',a:a,r:r||'열기'},'*');ok=true}}catch(e){}return ok};
-window.goQuest=function(){const u=window.QURL;if(window.IMAPP===0){setTimeout(()=>{try{window.close()}catch(e){}},120);setTimeout(()=>{if(document.visibilityState==='visible')location.href=/Android/i.test(navigator.userAgent)&&/Chrome/i.test(navigator.userAgent)?'intent://'+u.replace('https://','')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end':u},900);return}
+/* 12/15 저녁: 지도 카드에서 바로 저장. 퀘스트 창이 살아 있으면 그 창이 저장하고 답을 줌(got → ok). 답이 없으면 주소 뒤 #r-결과-열쇠-시각 으로 퀘스트를 열어 저장을 물음 */
+window.IMASK=function(a,r){return new Promise(ok=>{const n=Math.random().toString(36).slice(2),w=window.opener;let got=false,tm=0;const end=v=>{clearTimeout(tm);window.removeEventListener('message',on);ok(v)};
+  const on=e=>{const d=e.data;if(!d||d.type!=='IMJANG_ACK'||d.n!==n||e.source!==w)return;if(d.got&&!got){got=true;clearTimeout(tm);tm=setTimeout(()=>end('fail'),12000)}if('ok' in d)end(d.ok?'ok':'fail')};
+  try{if(!w||w.closed)return ok('none');window.addEventListener('message',on);tm=setTimeout(()=>end('none'),900);w.postMessage({type:'IMJANG_GOTO',v:2,n,a,r:r||'열기'},'*')}catch(e){end('none')}})};
+const IMHASH=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'v'+h.toString(36)+s.length};/* 퀘스트의 hash와 같아야 함 */
+const IMRES={'':'open',공실:'vacant',사용중:'used',거래완료:'sold',접수:'got'};
+/* 크롬일 때만 크롬으로 지정 (안 하면 Claude 앱 첫 화면이 열림). 네이버·삼성 인터넷은 보던 창 그대로 */
+const IMURL=u=>/Android/i.test(navigator.userAgent)&&/Chrome/i.test(navigator.userAgent)&&!/NAVER|SamsungBrowser|Whale|EdgA|; wv\)/i.test(navigator.userAgent)?'intent://'+u.replace('https://','')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end':u;
+window.openQuestAt=function(a,r){location.href=IMURL(window.QURL+'#r-'+IMRES[r||'']+'-'+IMHASH(a)+'-'+Date.now().toString(36))};
+window.goQuest=function(){const u=window.QURL;if(window.IMAPP===0){setTimeout(()=>{try{window.close()}catch(e){}},120);setTimeout(()=>{if(document.visibilityState==='visible')location.href=IMURL(u)},900);return}
 if(/Android/i.test(navigator.userAgent)){/* 12/15: 주소로 열면 Claude 앱 첫 화면으로 감 → 앱을 '그대로 앞으로' 불러와 보던 임장 퀘스트로 돌아감 */location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.anthropic.claude;launchFlags=0x10200000;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}location.href=u};
 </script>
 <script>
@@ -159,16 +173,9 @@ async function start(){
   // 말풍선
   const pop=new K.CustomOverlay({yAnchor:1,zIndex:50});
   const short=a=>String(a||'').replace(/^(충청북도|충청남도|경기도)\s*/,'');
-  const openPop=(x,label,pos)=>{
-    const el=document.createElement('div');el.className='pop';const q=encodeURIComponent(x.a);
-    el.innerHTML=`<button class="x" aria-label="닫기">×</button><b>${esc(label)}. ${esc(short(x.a))}</b>${x.st?`<div style="color:${COL[x.st]||'#178a5c'};font-weight:800">${esc(x.st)}</div>`:''}<div class="r"><a style="background:#0064ff;color:#fff" target="_blank" rel="noopener" data-tm="1" href="index.html?q=${q}">🚗 바로 안내</a><a style="background:#fee500;color:#191919" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${q}">카카오</a></div>`;
-    goTm(el.querySelector('[data-tm]'),x);el.querySelector('.x').onclick=e=>{e.stopPropagation();pop.setMap(null)};
-    el.addEventListener('mousedown',e=>e.stopPropagation());el.addEventListener('touchstart',e=>e.stopPropagation());
-    pop.setContent(el);pop.setPosition(pos);pop.setMap(map);
-  };
   const GR={};const addPin=(x,text,color,cls,z,label,cat)=>{
     const pos=LL(x.y,x.x),el=document.createElement('div');el.className='pin'+(cls?' '+cls:'');el.style.background=color;el.style.setProperty('--c',color);el.textContent=text;
-    el.onclick=e=>{e.stopPropagation();if(mode)return;openPop(x,label,pos)};
+    el.onclick=e=>{e.stopPropagation();if(mode)return;};
     const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:z,map});(GR[cat]=GR[cat]||[]).push(ov);if(cat!=='다녀온곳'){bounds.extend(pos);nb++}
   };
   // 체크한 곳 (작게)
@@ -183,7 +190,8 @@ async function start(){
   const PR=[{k:'n',n:'이번 주 새',c:'#00d5ee',t:'#14202e',r:1},{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2f6bff',t:'#fff',r:4},{k:'o',n:'내 매물',c:'#8b5cf6',t:'#fff',r:5}];
   const PK=Object.fromEntries(PR.map(p=>[p.k,p])),kOf=x=>x.n?'n':x.c===1?'a':x.c===2?'b':x.c===0?'o':'m',rkOf=x=>PK[kOf(x)].r;
   const HID=new Set();try{const h=JSON.parse(localStorage.getItem('im-prio')||'[]');if(Array.isArray(h))h.forEach(k=>PK[k]&&HID.add(k))}catch(e){}
-  if(HID.size>=PR.length)HID.clear();const onOf=x=>!HID.has(kOf(x));let ci=0;const SALL0=D.s||[];let SALL=SALL0.filter(x=>!x.e);const PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
+  if(HID.size>=PR.length)HID.clear();const onOf=x=>!HID.has(kOf(x));let ci=0;const DSIG=location.hash.length+'.'+location.hash.slice(-24);let DONE=[];try{const o=JSON.parse(localStorage.getItem('im-done')||'null');if(o&&o.k===DSIG&&Array.isArray(o.a))DONE=o.a}catch(e){}
+  const keepDone=()=>{try{localStorage.setItem('im-done',JSON.stringify({k:DSIG,a:DONE}))}catch(e){}};const SALL0=(D.s||[]).filter(x=>!DONE.includes(x.a));let SALL=SALL0.filter(x=>!x.e);const PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
   {
     GR.갈곳L=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
@@ -192,7 +200,7 @@ async function start(){
     SALL.slice(pg*PG,pg*PG+PG).forEach((x,j)=>{const i=pg*PG+j,pos=LL(x.y,x.x),el=document.createElement('div'),pc=PK[kOf(x)].c;
       const nw=!!x.n;
       el.className='pin gd'+(nw?' nwk':'')+(i<1?' nx':'')+(i===0?' now':'');if(!nw)el.style.background=pc;el.style.setProperty('--c',pc);el.title='갈 곳 '+(i+1);
-      el.onclick=e=>{e.stopPropagation();if(mode)return;ci=i;window.IMCARD&&window.IMCARD();openPop(x,'갈 곳 '+(i+1),pos)};
+      el.onclick=e=>{e.stopPropagation();if(mode)return;ci=i;pop.setMap(null);window.IMCARD&&window.IMCARD()};
       const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:i<1?30:28-rkOf(x),map:vis?map:null});gOv.push(ov);bb.extend(pos);if(fit===false){bounds.extend(pos);nb++}});
     GR.갈곳=(GR.갈곳L||[]).concat(gOv);
     if(fit===true&&gOv.length)map.setBounds(bb,130,60,60,60)};
@@ -241,26 +249,40 @@ async function start(){
     apply(true);const f=[...$('gunList').children].find(x=>x.dataset.g===g);f&&f.focus({preventScroll:true})};/* 목록은 열어 둠: ▲나 지도를 누르면 접힘 */
   K.event.addListener(map,'click',()=>{if(GOPEN){GOPEN=false;mkRegs()}});
   // ===== 아래 '지금 갈 곳' 큰 카드 =====
-  let CHKO=false;const updCard=()=>{const c=$('nowc');if(!SALL.length){if(SALL0.some(x=>REGS.has(x.g))&&!EMD.trim())say('체크한 색은 이 지역에 갈 곳이 없어요. 위에서 다른 색을 체크해 주세요',3500);c.hidden=true;document.body.classList.remove('hasCard');return}
+  let SELP=null,BUSY=false;const updCard=()=>{const c=$('nowc');if(!SALL.length){if(SALL0.some(x=>REGS.has(x.g))&&!EMD.trim())say('체크한 색은 이 지역에 갈 곳이 없어요. 위에서 다른 색을 체크해 주세요',3500);c.hidden=true;document.body.classList.remove('hasCard');return}
     const x=SALL[ci],q=encodeURIComponent(x.a);
     const from=ME||D.st,dk=from?kmOf(from,x):null;
     const info=x.i||'',pk=PK[kOf(x)];
     c.innerHTML=`<div class="t">${ci===0?'🚩 지금 갈 곳':'갈 곳 '+(ci+1)+'번째'}<span class="sp"></span>${dk!=null?`<span style="color:#1d4ea0">${ME?'내 위치에서 ':''}${dk<1?Math.round(dk*1000)+'m':dk.toFixed(1)+'km'}</span>`:''}</div>
       <div class="ar"><div class="a" id="ncA">${esc(x.a)}</div><button class="fnd" id="ncF" aria-label="주소 찾기">🔍 찾기</button></div><div class="i"><span class="cb" style="--c:${pk.c};--t:${pk.t}">${pk.r}순위 ${pk.n}</span>${esc(info)}</div>
-      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 바로 안내</a><button class="chk" id="ncC">✅ 퀘스트에서 체크</button><button class="nx2" id="ncN">다음 ›</button></div><div class="r rs"${CHKO?'':' hidden'}><button class="rk" data-r="공실" style="--k:#178a5c">공실</button><button class="rk" data-r="사용중" style="--k:#d64545">사용중</button><button class="rk" data-r="접수" style="--k:#7a5cc7">접수</button><button class="rk" data-r="" style="--k:#46566b">그 외 ›</button></div>`;
+      <div class="r"><a class="go" id="ncG" target="_blank" rel="noopener" href="index.html?q=${q}">🚗 바로 안내</a><a class="w" id="ncV" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${encodeURIComponent(adQ(x))}">네이버 매물</a><a class="w" id="ncR" target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${x.y},${x.x}">로드뷰</a></div>
+      <div class="r rs" role="group" aria-label="현장 결과">${[['공실','#178a5c'],['사용중','#c93636'],['거래완료','#a86f00'],['접수','#6a4bbb']].map(([n,k])=>`<button class="rk" data-r="${n}" style="--k:${k}">${n}</button>`).join('')}</div>
+      <div class="r">${ci>0?'<button class="pv" id="ncP" aria-label="이전 곳">‹</button>':''}<button class="chk" id="ncC">📷 사진·메모</button><button class="nx2" id="ncN">다음 ›</button></div>`;
     c.hidden=false;document.body.classList.add('hasCard');{const lg=document.querySelector('.legend'),sr=document.querySelector('.srch');requestAnimationFrame(()=>{if(lg)lg.style.bottom=(c.offsetHeight+28)+'px';if(sr)sr.style.bottom=(c.offsetHeight+16)+'px'})}
     const p0=ME?LL(ME.y,ME.x):(D.st?LL(D.st.y,D.st.x):null);(GR.갈곳L||[]).forEach(o=>o.setPath(p0?[p0,LL(x.y,x.x)]:[]));goTm($('ncG'),x);
+    if(SELP)SELP.classList.remove('sel');SELP=gOv[ci]?gOv[ci].getContent():null;if(SELP)SELP.classList.add('sel');
+    $('ncR').onclick=()=>{if(x.z)say('지번 위치를 못 찾아서 근처 길이 나올 수 있어요',3500)};
     /* 리 중심으로 찍힌 곳은 실제 지번 자리로 점과 선을 옮김 */if((x.z||!D.pv)&&!x.gk){const k=ci;geoOf(x.a).then(g=>{if(!g||x.gk)return;x.gk=1;if(kmOf(x,g)<.03)return;x.y=g.y;x.x=g.x;x.z=0;if(SALL[k]===x&&gOv[k])gOv[k].setPosition(LL(g.y,g.x));if(SALL[ci]===x){pop.setMap(null);updCard()}})}
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
-    // 체크는 임장 퀘스트에서: 연 창이 있으면 그 창에 주소를 보내고, 없으면(휴대폰 등) 주소를 복사해 임장 퀘스트를 엶
-    // 결과는 임장 퀘스트에 저장: 연 창이 있으면 그 창으로 보내고, 없으면(휴대폰) 복사한 뒤 임장 퀘스트를 엶
-    c.querySelectorAll('.rk').forEach(b=>b.onclick=async()=>{const r=b.dataset.r;const sent=IMSEND(x.a,r);
-      try{await navigator.clipboard.writeText('IMJANGGO '+(r||'열기')+'|'+x.a+'|'+Date.now())}catch(e){}
-      if(sent&&!/Android|iPhone|iPad/i.test(navigator.userAgent)){say('임장 퀘스트로 보냈어요. 그 탭에서 확인하세요',3000);try{window.opener.focus()}catch(e){}}
-      else goQuest()});
-    $('ncC').onclick=()=>{const k=c.querySelector('.rk[data-r=""]');if(k)k.click()};$('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
+    // 결과는 여기서 바로 저장. 퀘스트 창과 이어져 있으면 지도에 그대로 있고, 아니면 퀘스트가 열려 저장을 물음
+    c.querySelectorAll('.rk').forEach(b=>b.onclick=()=>putRes(x,b.dataset.r));
+    $('ncC').onclick=async()=>{if(BUSY)return;BUSY=true;const v=await IMASK(x.a,'');BUSY=false;
+      if(v==='ok'){if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){try{window.opener.focus()}catch(e){}say('임장 퀘스트 창에 열어 뒀어요',3000)}else goQuest()}else toQuest(x.a,'')};
+    $('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
     $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
+  const adQ=x=>String(x.a).replace(/\s*산?\d+(-\d+)?$/,'').trim()+' '+(/창고/.test(x.i||'')?'창고':'공장')+' 매매 임대';/* 매물 자료에 광고 주소가 없어 동네 이름으로 찾음 */
+  const toQuest=(a,r)=>{if(window.IMAPP===0||!AND&&!IOS){openQuestAt(a,r);return}/* Claude 앱은 고른 결과를 받을 수 없음 */
+    try{navigator.clipboard.writeText('IMJANGGO '+(r||'열기')+'|'+a+'|'+Date.now()).catch(()=>{})}catch(e){}
+    if(r){say('Claude 앱에서는 바로 저장이 안 돼요. 퀘스트에서 ‘'+r+'’ 버튼을 한 번 더 눌러 주세요',4500);setTimeout(goQuest,1800)}else goQuest()};
+  const ub=$('undo');let ut=0;
+  const putRes=async(x,r)=>{if(BUSY)return;BUSY=true;say('저장하는 중…');const v=await IMASK(x.a,r);BUSY=false;say('');
+    if(v==='none'){toQuest(x.a,r);return}if(v==='fail'){say('저장하지 못했어요. 퀘스트 화면을 한 번 연 뒤 다시 눌러 주세요',4500);return}
+    const i=SALL.indexOf(x),j=SALL0.indexOf(x);if(j>=0)SALL0.splice(j,1);if(i>=0){SALL.splice(i,1);if(ci>i||ci>=SALL.length)ci=Math.max(0,ci-1)}DONE.push(x.a);keepDone();
+    mkChips();drawPage('keep');updCard();if(SALL[ci])map.panTo(LL(SALL[ci].y,SALL[ci].x));
+    const nc=$('nowc');ub.style.bottom=((nc.hidden?0:nc.offsetHeight)+16)+'px';ub.querySelector('span').textContent='‘'+r+'’ 저장했어요'+(r==='접수'?' · 연락처는 퀘스트에서':'');ub.hidden=false;clearTimeout(ut);ut=setTimeout(()=>ub.hidden=true,8000);
+    ub.querySelector('button').onclick=async()=>{if(BUSY)return;BUSY=true;const u=await IMASK(x.a,'취소');BUSY=false;if(u!=='ok'){say('되돌리지 못했어요. 퀘스트에서 고쳐 주세요',3500);return}
+      ub.hidden=true;DONE=DONE.filter(a=>a!==x.a);keepDone();SALL0.splice(Math.max(0,j),0,x);SALL.splice(ci,0,x);mkChips();drawPage('keep');updCard();say('되돌렸어요',1800)}};
   window.IMCARD=updCard;window.IMNOW=()=>SALL[ci]||null;updCard();
   let mv=null;try{mv=JSON.parse(sessionStorage.getItem('mv')||'null');sessionStorage.removeItem('mv')}catch(e){}
   if(mv){map.setLevel(mv.lv);map.setCenter(LL(mv.la,mv.lo));say('새 결과로 바꿨어요',1800)}else if(nb)map.setBounds(bounds,60,60,60,60);
@@ -279,13 +301,15 @@ async function start(){
   const track=()=>{if(!navigator.geolocation){say('이 기기는 위치를 못 잡아요',2500);return}
     navigator.geolocation.watchPosition(p=>{const ll=LL(p.coords.latitude,p.coords.longitude);ME={y:p.coords.latitude,x:p.coords.longitude};{const n=window.IMNOW&&window.IMNOW();if(n)(GR.갈곳L||[]).forEach(o=>o.setPath([ll,LL(n.y,n.x)]))}if(!track.t||Date.now()-track.t>15000){track.t=Date.now();window.IMCARD&&window.IMCARD()}
       if(!me){const el=document.createElement('div');el.className='me';me=new K.CustomOverlay({position:ll,content:el,xAnchor:.5,yAnchor:.5,zIndex:60,map})}else me.setPosition(ll);
-      if(first||!track.done){first=false;track.done=1;reMe()}},
+      if(first||!track.done){const tap=first;first=false;track.done=1;reMe();if(tap)midMe()}},
       e=>{if(first){first=false;say(e.code===1?'위치 권한을 허용해 주세요':'위치를 못 잡았어요',2800)}},{enableHighAccuracy:true,maximumAge:5000})};
   /* 12/15: 내 위치를 잡으면 거기서 가까운 순으로 다시 짜고, 나와 '지금 갈 곳'이 한 화면에 들어오게 넓힘 */
   const fitMe=()=>{if(!ME||!window.IMNOW)return;const x=window.IMNOW();if(!x)return;const b=new K.LatLngBounds();b.extend(LL(ME.y,ME.x));b.extend(LL(x.y,x.x));const c=$('nowc');map.setBounds(b,140,50,(c&&!c.hidden?c.offsetHeight:0)+90,50)};
   window.IMFIT=fitMe;/* 체크를 바꾸면 나와 새 '지금 갈 곳'이 한 화면에 */
   const reMe=()=>{window.IMREORDER&&window.IMREORDER();fitMe()};
-  $('meBtn').onclick=()=>{if(me&&ME){reMe();say('내 위치에서 가까운 순으로 다시 짰어요',2200)}else{first=true;track()}};
+  /* 12/15 저녁: 📍를 누르면 내 위치가 (카드와 위 버튼을 뺀) 보이는 화면 가운데로 */
+  const midMe=()=>{if(!ME)return;if(map.getLevel()>4)map.setLevel(4);map.setCenter(LL(ME.y,ME.x));const c=$('nowc'),h=c&&!c.hidden?c.offsetHeight+8:0;map.panBy(0,Math.round((h-150)/2))};
+  $('meBtn').onclick=()=>{if(me&&ME){window.IMREORDER&&window.IMREORDER();midMe();say('내 위치예요. 가까운 순으로 다시 짰어요',2200)}else{first=true;track()}};
   track();
 
   // 거리·면적 재기
