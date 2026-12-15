@@ -73,8 +73,10 @@ body.hasCard .legend{bottom:240px}
 @keyframes rot{to{transform:rotate(360deg)}}
 .legend .chip{opacity:1}.legend .chip.off{opacity:.35}.legend .chip.info{cursor:default}
 #msg{position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;background:#fff;border-radius:10px;padding:10px 16px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;max-width:90vw;text-align:center}
+#qBack{position:absolute;z-index:12;left:10px;top:10px}@media (max-width:420px){#row1{gap:5px!important}#row1 #qBack{padding:9px 8px!important;font-size:14px!important}#row1 .tools{gap:4px!important}#row1 .tools .btn{padding:10px 7px!important;font-size:13px!important}#row1 #meBtn{padding:8px 8px!important}#row1 .rg{padding:9px 10px!important}}#row1 #qBack{position:static;pointer-events:auto;padding:9px 11px!important;font-size:15px!important;font-weight:800;white-space:nowrap;background:#7a5cc7!important;border-color:#7a5cc7!important;color:#fff!important}
 </style></head><body>
 <div id="map"></div>
+<button class="btn" id="qBack" aria-label="임장 퀘스트로 돌아가기">‹ 퀘스트</button>
 <div class="bar"><div class="cap" id="cap">동선 불러오는 중…</div><button class="btn" id="meBtn">📍 내 위치</button></div>
 <div class="tools"><button class="btn" data-m="dist">📏 거리</button><button class="btn" data-m="area">⬛ 면적</button><button class="btn" id="finBtn" hidden>완료</button><button class="btn" id="clrBtn" hidden>지우기</button></div>
 <div class="regs" id="regs" hidden></div>
@@ -182,7 +184,7 @@ async function start(){
   const mkRegs=()=>{const cnt=g=>SALL0.filter(x=>x.g===g).length;
     if(!$('gunRow')){$('regs').innerHTML='<div class="rrow" id="row1"><span id="gunRow"></span></div><div class="rrow" id="gunList"></div><div class="srch"><input id="qIn" type="search" enterkeyhint="search" placeholder="주소 찾기" autocomplete="off"><button id="qX" aria-label="지우기">✕</button></div>';
       /* 12/14 대표님 배치: 내 위치는 지역 버튼 옆, 거리·면적은 검색칸 옆 */
-      $('meBtn').textContent='📍';$('meBtn').setAttribute('aria-label','내 위치');$('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('row1').appendChild(tl);document.body.appendChild($('regs').querySelector('.srch'));
+      $('meBtn').textContent='📍';$('meBtn').setAttribute('aria-label','내 위치');$('row1').insertBefore($('qBack'),$('row1').firstChild);$('row1').appendChild($('meBtn'));const tl=document.querySelector('.tools');if(tl)$('row1').appendChild(tl);document.body.appendChild($('regs').querySelector('.srch'));
       let tm=null;$('qIn').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{EMD=$('qIn').value;apply(true)},350)});
       $('qX').onclick=()=>{$('qIn').value='';EMD='';document.querySelector('.srch').classList.remove('open');document.body.classList.remove('srchOpen');apply(true)}}
     $('gunRow').innerHTML=`<button class="rg on" data-tog="1">${esc(REG)} ${GOPEN?'▲':'▼'}</button>${EMD.trim()?`<span class="qn">찾은 곳 ${SALL.length}</span>`:''}`;
@@ -328,4 +330,10 @@ async function initAll(map,K,LL,getMode,nb){
   if(!nb){map.setLevel(10)}
   say(F.cat.size?`매물 점 ${VIS.length.toLocaleString()}곳 표시 중`:'아래 체크(내 매물·거의 확실·의심·시장 매물)를 누르면 전체 매물 점이 보여요',3500);
 }
-</script></body></html>
+</script><script>
+// 12/15 '‹ 퀘스트': 임장 퀘스트로 한 번에 돌아가기. 퀘스트 창이 열려 있으면 그 창으로, 퀘스트에서 넘어왔으면 뒤로, 아니면 퀘스트를 엶
+(function(){const Q='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz',b=document.getElementById('qBack');if(!b)return;
+  b.onclick=()=>{try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();setTimeout(()=>{if(document.visibilityState==='visible')location.href=Q},500);return}}catch(e){}
+    if(history.length>1&&/claude\.ai/.test(document.referrer||'')){history.back();return}location.href=Q}})();
+</script>
+</body></html>
