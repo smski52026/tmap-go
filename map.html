@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;font-family:"Pretendard Variable",Pretendard,'Not
 .nowc .r .go{flex:1.2;background:#0064ff;border-color:#0064ff;color:#fff}.nowc .rk{border:2px solid color-mix(in srgb,var(--k) 70%,#fff)!important;background:color-mix(in srgb,var(--k) 9%,#fff)!important}.nowc .rk:active{background:var(--k)!important;color:#fff!important}
 .nowc .chk{flex:1.5!important;color:#b8480a!important;border-color:#f4b48c!important;background:#fef0e7!important}.nowc .nx2{background:#1c4fc4!important;border-color:#1c4fc4!important;color:#fff!important}.nowc .pv{flex:.45!important;font-size:20px!important}
 .srch{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:none;gap:6px}.srch.open{display:flex}.srch input{flex:1;font:inherit;font-size:17px;min-height:50px;padding:0 14px;border-radius:12px;border:2px solid #1c4fc4;background:#fff;color:#101b2c}.srch button{width:50px;border-radius:12px;border:0;background:#10284a;color:#fff;font-size:18px}.srch input::-webkit-search-cancel-button{display:none}
-.undo{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d1726;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:16px;font-weight:700}.undo button{all:unset;cursor:pointer;flex:none;background:#fff;color:#101b2c;border-radius:10px;padding:10px 14px;font-weight:700}
+.undo{position:absolute;z-index:26;left:8px;right:8px;max-width:560px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d1726;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:16px;font-weight:700}.undo span{flex:1}#ubSave{background:#ff8a3d!important}.undo button{all:unset;cursor:pointer;flex:none;background:#fff;color:#101b2c;border-radius:10px;padding:10px 14px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:480px){#row1 .btn{padding:0 9px}#row1 .tools .ic{display:none}}#row1{flex-wrap:wrap}#gunRow{min-width:96px}.tools:has(#finBtn:not([hidden])) .btn[data-m]:not(.on){display:none}
 </style></head><body>
@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;font-family:"Pretendard Variable",Pretendard,'Not
 <div class="legend" id="chips"></div>
 <div id="msg" hidden></div>
 <div class="nowc" id="nowc" hidden></div>
-<div class="undo" id="undo" role="status" hidden><span></span><button>되돌리기</button></div>
+<div class="undo" id="undo" role="status" hidden><span></span><button id="ubUndo">되돌리기</button><button id="ubSave">퀘스트에 저장</button></div>
 <script>
 // 12/15: 퀘스트로 갈 때 안드로이드는 브라우저가 아니라 Claude 앱의 임장 퀘스트로 엶 (앱이 없으면 브라우저)
 window.QURL='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz';/* 12/15 2차: 퀘스트를 크롬에서 열었으면(ap=0) 앱을 부르지 않고 이 지도 탭을 닫아 보던 퀘스트 탭으로 돌아감. 고른 주소도 같이 보냄 */
@@ -62,11 +62,15 @@ window.IMASK=function(a,r){return new Promise(ok=>{const n=Math.random().toStrin
   const on=e=>{const d=e.data;if(!d||d.type!=='IMJANG_ACK'||d.n!==n||e.source!==w)return;if(d.got&&!got){got=true;clearTimeout(tm);tm=setTimeout(()=>end('fail'),12000)}if('ok' in d)end(d.ok?'ok':'fail')};
   try{if(!w||w.closed)return ok('none');window.addEventListener('message',on);tm=setTimeout(()=>end('none'),900);w.postMessage({type:'IMJANG_GOTO',v:2,n,a,r:r||'열기'},'*')}catch(e){end('none')}})};
 const IMHASH=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'v'+h.toString(36)+s.length};/* 퀘스트의 hash와 같아야 함 */
-const IMRES={'':'open',공실:'vacant',사용중:'used',거래완료:'sold',접수:'got'};
 /* 크롬일 때만 크롬으로 지정 (안 하면 Claude 앱 첫 화면이 열림). 네이버·삼성 인터넷은 보던 창 그대로 */
 const IMURL=u=>/Android/i.test(navigator.userAgent)&&/Chrome/i.test(navigator.userAgent)&&!/NAVER|SamsungBrowser|Whale|EdgA|; wv\)/i.test(navigator.userAgent)?'intent://'+u.replace('https://','')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end':u;
-window.openQuestAt=function(a,r){location.href=IMURL(window.QURL+'#r-'+IMRES[r||'']+'-'+IMHASH(a)+'-'+Date.now().toString(36))};
-window.goQuest=function(){const u=window.QURL;if(window.IMAPP===0){setTimeout(()=>{try{window.close()}catch(e){}},120);setTimeout(()=>{if(document.visibilityState==='visible')location.href=IMURL(u)},900);return}
+/* 12/15 18시: 지도에서 누른 결과는 먼저 이 기기에 담고(IMQ), 한꺼번에 퀘스트로 보냄. 글자 = 결과 + 주소 열쇠, 끝은 시각과 확인값(퀘스트가 준 tk로 만듦) */
+const IMLET={공실:'a',사용중:'u',거래완료:'d',접수:'j'};window.IMTK='';
+window.IMQ=(()=>{try{const q=JSON.parse(localStorage.getItem('im-q')||'[]');return Array.isArray(q)?q.filter(x=>x&&x.a&&IMLET[x.r]&&Date.now()-x.t<3*864e5):[]}catch(e){return []}})();
+window.IMQSAVE=()=>{try{localStorage.setItem('im-q',JSON.stringify(IMQ))}catch(e){}};
+window.IMPACK=open=>{const b='m-'+IMQ.filter(x=>!x.sent).map(x=>IMLET[x.r]+IMHASH(x.a)+'-').join('')+(open?'o'+IMHASH(open)+'-':'')+'t'+Date.now().toString(36);return b+'-g'+IMHASH(IMTK+b)};
+window.IMSENT=()=>{IMQ.forEach(x=>{if(!x.sent)x.sent=Date.now()});IMQSAVE()};
+window.goQuest=function(h){const u=window.QURL+(h?'#'+h:'');if(h&&window.IMAPP===0){location.href=IMURL(u);return}if(window.IMAPP===0){setTimeout(()=>{try{window.close()}catch(e){}},120);setTimeout(()=>{if(document.visibilityState==='visible')location.href=IMURL(u)},900);return}
 if(/Android/i.test(navigator.userAgent)){/* 12/15: 주소로 열면 Claude 앱 첫 화면으로 감 → 앱을 '그대로 앞으로' 불러와 보던 임장 퀘스트로 돌아감 */location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.anthropic.claude;launchFlags=0x10200000;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}location.href=u};
 </script>
 <script>
@@ -139,7 +143,8 @@ async function start(){
   const HK=(D.hd||[]).slice().sort().join(),HID=new Set((D.hd||[]).filter(k=>PK[k]));let PIN=D.cu||'';try{const o=JSON.parse(localStorage.getItem('im-prio2')||'null');if(o&&o.q===HK&&Array.isArray(o.h)){HID.clear();o.h.forEach(k=>PK[k]&&HID.add(k))}}catch(e){}
   const saveHid=()=>{try{localStorage.setItem('im-prio2',JSON.stringify({q:HK,h:[...HID]}))}catch(e){}};
   if(HID.size>=PR.length)HID.clear();const onOf=x=>!HID.has(kOf(x));let ci=0;const DSIG=location.hash.length+'.'+location.hash.slice(-24);let DONE=[];try{const o=JSON.parse(localStorage.getItem('im-done')||'null');if(o&&o.k===DSIG&&Array.isArray(o.a))DONE=o.a}catch(e){}
-  const keepDone=()=>{try{localStorage.setItem('im-done',JSON.stringify({k:DSIG,a:DONE}))}catch(e){}};const SALL0=(D.s||[]).filter(x=>!DONE.includes(x.a));let SALL=SALL0.filter(x=>!x.e);const PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
+  const keepDone=()=>{try{localStorage.setItem('im-done',JSON.stringify({k:DSIG,a:DONE}))}catch(e){}};IMTK=String(D.tk||'');{const has=new Set((D.s||[]).map(x=>x.a));IMQ=IMQ.filter(q=>!(q.sent&&D.ts>q.sent&&!has.has(q.a)));IMQ.forEach(q=>{if(q.sent&&D.ts>q.sent+4000&&has.has(q.a))q.sent=0});IMQSAVE()}
+  const SALL0=(D.s||[]).filter(x=>!DONE.includes(x.a)&&!IMQ.some(q=>q.a===x.a));let SALL=SALL0.filter(x=>!x.e);const PG=1e9,S=SALL.slice(0,1);let pg=0,gOv=[];S.forEach(x=>line.push(LL(x.y,x.x)));
   {
     GR.갈곳L=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
@@ -215,32 +220,34 @@ async function start(){
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
     // 결과는 여기서 바로 저장. 퀘스트 창과 이어져 있으면 지도에 그대로 있고, 아니면 퀘스트가 열려 저장을 물음
     c.querySelectorAll('.rk').forEach(b=>b.onclick=()=>putRes(x,b.dataset.r));
-    $('ncC').onclick=async()=>{if(BUSY)return;BUSY=true;const v=await IMASK(x.a,'');BUSY=false;
-      if(v==='ok'){if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){try{window.opener.focus()}catch(e){}say('임장 퀘스트 창에 열어 뒀어요',3000)}else goQuest()}else toQuest(x.a,'')};
+    $('ncC').onclick=async()=>{if(BUSY)return;BUSY=true;const v=IMQ.some(q=>!q.sent)?'none':await IMASK(x.a,'');BUSY=false;
+      if(v==='ok'){if(AND||IOS)goQuest();else{try{window.opener.focus()}catch(e){}say('임장 퀘스트 창에 열어 뒀어요',3000)}}else toQuest(x.a)};
     $('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
     $('ncN').onclick=()=>{PIN='';ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
     if($('ncP'))$('ncP').onclick=()=>{ci=Math.max(0,ci-1);updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))}};
   const adQ=x=>String(x.a).replace(/\s*산?\d+(-\d+)?$/,'').trim()+' '+(/창고/.test(x.i||'')?'창고':'공장')+' 매매 임대';/* 매물 자료에 광고 주소가 없어 동네 이름으로 찾음 */
-  const toQuest=(a,r)=>{if(window.IMAPP===0||!AND&&!IOS){openQuestAt(a,r);return}/* Claude 앱은 고른 결과를 받을 수 없음 */
-    try{navigator.clipboard.writeText('IMJANGGO '+(r||'열기')+'|'+a+'|'+Date.now()).catch(()=>{})}catch(e){}
-    if(r){say('Claude 앱에서는 바로 저장이 안 돼요. 퀘스트에서 ‘'+r+'’ 버튼을 한 번 더 눌러 주세요',4500);setTimeout(goQuest,1800)}else goQuest()};
-  const ub=$('undo');let ut=0;
-  const putRes=async(x,r)=>{if(BUSY)return;BUSY=true;say('저장하는 중…');const v=await IMASK(x.a,r);BUSY=false;say('');
-    if(v==='none'){toQuest(x.a,r);return}if(v==='fail'){say('저장하지 못했어요. 퀘스트 화면을 한 번 연 뒤 다시 눌러 주세요',4500);return}
-    const i=SALL.indexOf(x),j=SALL0.indexOf(x);if(j>=0)SALL0.splice(j,1);if(i>=0){SALL.splice(i,1);if(ci>i||ci>=SALL.length)ci=Math.max(0,ci-1)}DONE.push(x.a);keepDone();if(PIN===x.a)PIN='';
-    mkChips();drawPage('keep');updCard();if(SALL[ci])map.panTo(LL(SALL[ci].y,SALL[ci].x));
-    const nc=$('nowc');ub.style.bottom=((nc.hidden?0:nc.offsetHeight)+16)+'px';ub.querySelector('span').textContent='‘'+r+'’ 저장했어요'+(r==='접수'?' · 연락처는 퀘스트에서':'');ub.hidden=false;clearTimeout(ut);ut=setTimeout(()=>ub.hidden=true,8000);
-    ub.querySelector('button').onclick=async()=>{if(BUSY)return;BUSY=true;const u=await IMASK(x.a,'취소');BUSY=false;if(u!=='ok'){say('되돌리지 못했어요. 퀘스트에서 고쳐 주세요',3500);return}
-      ub.hidden=true;DONE=DONE.filter(a=>a!==x.a);keepDone();SALL0.splice(Math.max(0,j),0,x);SALL.splice(ci,0,x);mkChips();drawPage('keep');updCard();say('되돌렸어요',1800)}};
+  /* 퀘스트로 가면서 담아 둔 결과를 같이 보냄. 인터넷 창은 주소로, Claude 앱은 주소를 못 받아서 복사 → 붙여넣기 */
+  const toQuest=open=>{const n=IMQ.filter(q=>!q.sent).length,h=n||open?IMPACK(open):'';
+    if(n)try{navigator.clipboard.writeText('임장지도 결과 '+n+'곳 '+IMPACK('')).catch(()=>{})}catch(e){}
+    IMSENT();bar();if(window.IMAPP===0||!AND&&!IOS){window.IMAPP=0;goQuest(h);return}
+    if(n){say('결과 '+n+'곳을 복사했어요. 퀘스트 맨 위 칸에 붙여넣으면 저장돼요',4000);setTimeout(()=>goQuest(),2200)}else goQuest()};
+  window.IMTOQ=toQuest;
+  const ub=$('undo');let ut=0,LAST=null;
+  const bar=()=>{const n=IMQ.filter(q=>!q.sent).length,nc=$('nowc');ub.hidden=!LAST&&!n;if(ub.hidden)return;ub.style.bottom=((nc.hidden?0:nc.offsetHeight)+16)+'px';
+    ub.querySelector('span').textContent=LAST?'‘'+LAST.r+'’ '+(LAST.ok?'저장했어요':'체크했어요'):'아직 저장 전 '+n+'곳';$('ubUndo').hidden=!LAST;$('ubSave').hidden=!n;$('ubSave').textContent=n>1||!LAST?n+'곳 저장':'저장'};
+  const putRes=async(x,r)=>{if(BUSY)return;const i=SALL.indexOf(x),j=SALL0.indexOf(x);if(j>=0)SALL0.splice(j,1);if(i>=0){SALL.splice(i,1);if(ci>i||ci>=SALL.length)ci=Math.max(0,ci-1)}if(PIN===x.a)PIN='';
+    const q={a:x.a,r,t:Date.now(),sent:0};IMQ=IMQ.filter(y=>y.a!==x.a).concat(q);IMQSAVE();const L=LAST={x,r,j,q,ok:false};
+    mkChips();drawPage('keep');updCard();if(SALL[ci])map.panTo(LL(SALL[ci].y,SALL[ci].x));bar();clearTimeout(ut);ut=setTimeout(()=>{LAST=null;bar()},9000);
+    if(putRes.off)return;const v=await IMASK(x.a,r);if(v==='none'){putRes.off=1;return}if(v!=='ok'||!IMQ.includes(q))return;
+    IMQ=IMQ.filter(y=>y!==q);IMQSAVE();DONE.push(x.a);keepDone();L.ok=true;bar()};
+  $('ubUndo').onclick=async()=>{const L=LAST;if(!L)return;if(L.ok){const u=await IMASK(L.x.a,'취소');if(u!=='ok'){say('되돌리지 못했어요. 퀘스트에서 고쳐 주세요',3500);return}}
+    IMQ=IMQ.filter(y=>y!==L.q);IMQSAVE();DONE=DONE.filter(a=>a!==L.x.a);keepDone();SALL0.splice(Math.max(0,L.j),0,L.x);SALL.splice(ci,0,L.x);LAST=null;mkChips();drawPage('keep');updCard();bar();say('되돌렸어요',1800)};
+  $('ubSave').onclick=()=>{LAST=null;toQuest('')};
+  setTimeout(bar,0);
   window.IMCARD=updCard;window.IMNOW=()=>SALL[ci]||null;updCard();
   let mv=null;try{mv=JSON.parse(sessionStorage.getItem('mv')||'null');sessionStorage.removeItem('mv')}catch(e){}
   if(mv){map.setLevel(mv.lv);map.setCenter(LL(mv.la,mv.lo));say('새 결과로 바꿨어요',1800)}else if(nb)map.setBounds(bounds,60,60,60,60);
   if(GUNS.length)apply(!mv);
-  // 임장 퀘스트에서 결과를 누르면 복사해 둔 새 동선을, 이 탭으로 돌아올 때 읽어서 바로 바꿈
-  const pull=async()=>{try{const t=((await navigator.clipboard.readText())||'').trim();if(!t.startsWith('IMJANGMAP#'))return;const h=t.slice(9);if(h===location.hash)return;
-    const c=map.getCenter();try{sessionStorage.setItem('mv',JSON.stringify({la:c.getLat(),lo:c.getLng(),lv:map.getLevel()}))}catch(e){}
-    location.replace('map.html?v='+Date.now()+h)}catch(e){}};
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});window.addEventListener('focus',pull);
   const km=line.length>1?(new K.Polyline({path:line}).getLength()/1000):0;
   $('cap').textContent=(D.t||'임장 동선')+(SALL.length?` · 갈 곳 ${SALL.length.toLocaleString()}곳`:'')+((D.d||[]).length?` · 체크 ${D.d.length}곳`:'')+(km?` · 직선 ${km.toFixed(1)}km`:'');
   K.event.addListener(map,'click',()=>{if(!mode)pop.setMap(null)});
@@ -286,7 +293,7 @@ const kmOf=(a,b)=>{const R=6371,r=Math.PI/180,x=(b.y-a.y)*r,y=(b.x-a.x)*r,h=Math
 </script><script>
 // 12/15 '‹ 퀘스트': 임장 퀘스트로 한 번에 돌아가기. 퀘스트 창이 열려 있으면 그 창으로, 퀘스트에서 넘어왔으면 뒤로, 아니면 퀘스트를 엶
 (function(){const Q='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz',b=document.getElementById('qBack');if(!b)return;
-  b.onclick=()=>{const x=window.IMNOW&&window.IMNOW();const sent=x&&window.IMSEND(x.a,'');
+  b.onclick=()=>{if(window.IMTOQ&&IMQ.some(q=>!q.sent)){IMTOQ('');return}const x=window.IMNOW&&window.IMNOW();const sent=x&&window.IMSEND(x.a,'');
     if(sent&&!/Android|iPhone|iPad/i.test(navigator.userAgent)){try{window.opener.focus()}catch(e){}setTimeout(()=>window.close(),120);return}
     goQuest()}})();
 </script>
