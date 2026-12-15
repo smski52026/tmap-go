@@ -93,7 +93,7 @@ body.hasCard .legend{bottom:240px}
 <div class="panel" id="lp" hidden><h3><span id="lTit">가까운 순</span><span class="sp"></span><button class="close" data-x="lp">×</button></h3><div id="lBody"></div></div>
 <script>
 // 12/15: 퀘스트로 갈 때 안드로이드는 브라우저가 아니라 Claude 앱의 임장 퀘스트로 엶 (앱이 없으면 브라우저)
-window.QURL='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz';window.goQuest=function(){const u=window.QURL;if(/Android/i.test(navigator.userAgent)){location.href='intent://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz#Intent;scheme=https;package=com.anthropic.claude;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}location.href=u};
+window.QURL='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz';window.goQuest=function(){const u=window.QURL;if(/Android/i.test(navigator.userAgent)){/* 12/15: 주소로 열면 Claude 앱 첫 화면으로 감 → 앱을 '그대로 앞으로' 불러와 보던 임장 퀘스트로 돌아감 */location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.anthropic.claude;launchFlags=0x10200000;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}location.href=u};
 </script>
 <script>
 // 카카오 JavaScript 키 (https://smski52026.github.io 도메인에서만 작동)
