@@ -93,7 +93,10 @@ body.hasCard .legend{bottom:240px}
 <div class="panel" id="lp" hidden><h3><span id="lTit">가까운 순</span><span class="sp"></span><button class="close" data-x="lp">×</button></h3><div id="lBody"></div></div>
 <script>
 // 12/15: 퀘스트로 갈 때 안드로이드는 브라우저가 아니라 Claude 앱의 임장 퀘스트로 엶 (앱이 없으면 브라우저)
-window.QURL='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz';window.goQuest=function(){const u=window.QURL;if(/Android/i.test(navigator.userAgent)){/* 12/15: 주소로 열면 Claude 앱 첫 화면으로 감 → 앱을 '그대로 앞으로' 불러와 보던 임장 퀘스트로 돌아감 */location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.anthropic.claude;launchFlags=0x10200000;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}location.href=u};
+window.QURL='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz';/* 12/15 2차: 퀘스트를 크롬에서 열었으면(ap=0) 앱을 부르지 않고 이 지도 탭을 닫아 보던 퀘스트 탭으로 돌아감. 고른 주소도 같이 보냄 */
+window.IMAPP=null;window.IMSEND=function(a,r){let ok=false;try{if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'IMJANG_GOTO',a:a,r:r||'열기'},'*');ok=true}}catch(e){}return ok};
+window.goQuest=function(){const u=window.QURL;if(window.IMAPP===0){setTimeout(()=>{try{window.close()}catch(e){}},120);setTimeout(()=>{if(document.visibilityState==='visible')location.href=/Android/i.test(navigator.userAgent)&&/Chrome/i.test(navigator.userAgent)?'intent://'+u.replace('https://','')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end':u},900);return}
+if(/Android/i.test(navigator.userAgent)){/* 12/15: 주소로 열면 Claude 앱 첫 화면으로 감 → 앱을 '그대로 앞으로' 불러와 보던 임장 퀘스트로 돌아감 */location.href='intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.anthropic.claude;launchFlags=0x10200000;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}location.href=u};
 </script>
 <script>
 // 카카오 JavaScript 키 (https://smski52026.github.io 도메인에서만 작동)
@@ -125,7 +128,7 @@ document.head.appendChild(sc);
 
 let ME=null;const GC=['#8b5cf6','#ff4d2e','#ffb300','#2f8cff'],CATC=x=>x.c!=null?GC[x.c]:'#ffffff';
 async function start(){
-  const D=await readHash(),K=kakao.maps,LL=(y,x)=>new K.LatLng(y,x);
+  const D=await readHash();if(D.ap!=null)window.IMAPP=D.ap;window.addEventListener('hashchange',()=>location.reload());const K=kakao.maps,LL=(y,x)=>new K.LatLng(y,x);
   const map=new K.Map($('map'),{center:LL(36.93,127.6),level:9,mapTypeId:K.MapTypeId.HYBRID});
   map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
   // 위성지도 고정 (일반지도·지적도 버튼 없앰)
@@ -222,10 +225,9 @@ async function start(){
     $('ncA').onclick=()=>{map.setLevel(4);map.panTo(LL(x.y,x.x))};
     // 체크는 임장 퀘스트에서: 연 창이 있으면 그 창에 주소를 보내고, 없으면(휴대폰 등) 주소를 복사해 임장 퀘스트를 엶
     // 결과는 임장 퀘스트에 저장: 연 창이 있으면 그 창으로 보내고, 없으면(휴대폰) 복사한 뒤 임장 퀘스트를 엶
-    c.querySelectorAll('.rk').forEach(b=>b.onclick=async()=>{const r=b.dataset.r;let sent=false;
-      try{if(window.opener&&!window.opener.closed){window.opener.postMessage({type:'IMJANG_GOTO',a:x.a,r},'*');sent=true}}catch(e){}
+    c.querySelectorAll('.rk').forEach(b=>b.onclick=async()=>{const r=b.dataset.r;const sent=IMSEND(x.a,r);
       try{await navigator.clipboard.writeText('IMJANGGO '+(r||'열기')+'|'+x.a+'|'+Date.now())}catch(e){}
-      if(sent){say((r?'‘'+r+'’ 체크를 ':'이 곳을 ')+'임장 퀘스트로 보냈어요. 그 탭에서 확인하세요',3000);try{window.opener.focus()}catch(e){}}
+      if(sent&&!/Android|iPhone|iPad/i.test(navigator.userAgent)){say('임장 퀘스트로 보냈어요. 그 탭에서 확인하세요',3000);try{window.opener.focus()}catch(e){}}
       else goQuest()});
     $('ncC').onclick=()=>{const k=c.querySelector('.rk[data-r=""]');if(k)k.click()};$('ncF').onclick=()=>{const s=document.querySelector('.srch');s.classList.toggle('open');document.body.classList.toggle('srchOpen',s.classList.contains('open'));if(s.classList.contains('open'))$('qIn').focus()};
     $('ncN').onclick=()=>{ci=(ci+1)%SALL.length;updCard();const y=SALL[ci];map.panTo(LL(y.y,y.x))};
@@ -349,7 +351,8 @@ async function initAll(map,K,LL,getMode,nb){
 </script><script>
 // 12/15 '‹ 퀘스트': 임장 퀘스트로 한 번에 돌아가기. 퀘스트 창이 열려 있으면 그 창으로, 퀘스트에서 넘어왔으면 뒤로, 아니면 퀘스트를 엶
 (function(){const Q='https://claude.ai/artifact/QpsHahMRLPbYmkFEVaQZcz',b=document.getElementById('qBack');if(!b)return;
-  b.onclick=()=>{try{if(window.opener&&!window.opener.closed){window.opener.focus();window.close();setTimeout(()=>{if(document.visibilityState==='visible')goQuest()},500);return}}catch(e){}
-    if(history.length>1&&/claude\.ai/.test(document.referrer||'')){history.back();return}goQuest()}})();
+  b.onclick=()=>{const x=window.IMNOW&&window.IMNOW();const sent=x&&window.IMSEND(x.a,'');
+    if(sent&&!/Android|iPhone|iPad/i.test(navigator.userAgent)){try{window.opener.focus()}catch(e){}setTimeout(()=>window.close(),120);return}
+    goQuest()}})();
 </script>
 </body></html>
