@@ -147,8 +147,8 @@ async function start(){
     const el=document.createElement('div');el.className='pin st';el.style.background='#ef6a1c';el.title='출발';
     /* 12/15 대표님: 출발점 마름모는 안 그림 (거리·선 계산에만 씀) */}
   // 갈 곳: 30곳씩 점으로 (거의 확실은 반짝), 동선 선은 다음 3곳만
-  // 12/15 우선순위: 1 이번 주 새 → 2 거의 확실 → 3 의심 → 4 시장 매물 (내 매물은 들어왔을 때만 5). 줄 순서도 1→5 번호대로 (12/15 대표님)
-  const PR=[{k:'n',n:'이번 주 새',c:'#00d5ee',t:'#14202e',r:1},{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2459e8',t:'#fff',r:4},{k:'o',n:'내 매물',c:'#7a48e8',t:'#fff',r:5}];
+  // 우선순위: 1 새 매물(7일, 거리와 상관없이 먼저 · 12/17 대표님) → 2 거의 확실 → 3 의심 → 4 시장 매물 (내 매물은 들어왔을 때만 5). 줄 순서도 1→5 번호대로 (12/15 대표님)
+  const PR=[{k:'n',n:'새 매물',c:'#00d5ee',t:'#14202e',r:1},{k:'a',n:'거의 확실',c:'#ffc21a',t:'#14202e',r:2},{k:'b',n:'의심',c:'#12873f',t:'#fff',r:3},{k:'m',n:'시장 매물',c:'#2459e8',t:'#fff',r:4},{k:'o',n:'내 매물',c:'#7a48e8',t:'#fff',r:5}];
   const PK=Object.fromEntries(PR.map(p=>[p.k,p])),kOf=x=>x.n?'n':x.c===1?'a':x.c===2?'b':x.c===0?'o':'m',rkOf=x=>PK[kOf(x)].r;
   /* 12/15 크래시아웃: 구분 체크는 퀘스트(D.hd)를 그대로 따름. 지도에서 바꾼 건 퀘스트 체크가 그대로인 동안만 기억. PIN: 퀘스트에서 보던 곳(D.cu)을 첫 '지금 갈 곳'으로 */
   const HK=(D.hd||[]).slice().sort().join(),HID=new Set((D.hd||[]).filter(k=>PK[k]));let PIN=D.cu||'',VIEW=D.cx||null,FOC=!!D.fo;/* VIEW: 퀘스트에서 보던, 이미 체크한 곳. FOC: 그 지번을 화면 가운데로 */try{const o=JSON.parse(localStorage.getItem('im-prio2')||'null');if(o&&o.q===HK&&Array.isArray(o.h)){HID.clear();o.h.forEach(k=>PK[k]&&HID.add(k))}}catch(e){}
@@ -181,8 +181,8 @@ async function start(){
   const NEARKM=2,HEREKM=.15;
   const jn=x=>{const m=String(x.a).match(/(산)?\s*(\d+)(?:-(\d+))?$/);return m?(m[1]?1e5:0)+(+m[2])*1000+(+(m[3]||0)):9e9};
   const byPrio=(arr,st)=>{const left=arr.slice().sort((a,b)=>a.y-b.y||a.x-b.x||rkOf(a)-rkOf(b)||jn(a)-jn(b)),out=[];let p=st||ME||D.st||left[0],here=!st&&!!ME;while(left.length){let bi=0,bk=1e18;
-    for(let i=0;i<left.length;i++){const dy=(left[i].y-p.y)*111,dx=(left[i].x-p.x)*89,q=Math.sqrt(dy*dy+dx*dx),k=here&&q<=HEREKM?q:q<=NEARKM?rkOf(left[i])*1e3+q:1e6+q;if(k<bk){bk=k;bi=i}}here=false;p=left.splice(bi,1)[0];out.push(p)}return out};
-  // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 이번 주 새 먼저 그다음 가까운 순
+    for(let i=0;i<left.length;i++){const dy=(left[i].y-p.y)*111,dx=(left[i].x-p.x)*89,q=Math.sqrt(dy*dy+dx*dx),k=here&&q<=HEREKM?q:left[i].n?100+q:q<=NEARKM?rkOf(left[i])*1e3+q:1e6+q;if(k<bk){bk=k;bi=i}}here=false;p=left.splice(bi,1)[0];out.push(p)}return out};
+  // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 새 매물 먼저 그다음 가까운 순
   const emdOf=x=>(x.a||'').split(' ')[1]||'';
   const REG0=(SALL[0]&&SALL[0].g)||GUNS[0]||'';let EMD='',GOPEN=false;
   // 12/15 대표님: 지역은 여러 개 같이 체크 (퀘스트에서 체크한 지역 D.rg를 그대로 씀. 지도에서 바꾼 건 퀘스트 지역이 그대로인 동안 기기에 기억)
