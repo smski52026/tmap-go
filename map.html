@@ -32,7 +32,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 /* 점: 위성사진 위라 흰 테두리로 구분 */
 .pin{width:28px;height:28px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:800 12px/23px system-ui;text-align:center;box-shadow:0 0 0 1px rgba(0,0,0,.45);cursor:pointer}.pin.gd{width:17px;height:17px;border-width:2px;font-size:0}
 .pin.fin{width:16px;height:16px;font-size:0}.pin.st{width:16px;height:16px;border-radius:4px;transform:rotate(45deg);font-size:0}
-.pin.nwk{position:relative;width:28px;height:28px;background:transparent!important;border:5px solid rgba(255,255,255,.35);border-top-color:#00e5ff;border-right-color:#00e5ff;box-shadow:none;animation:rot .9s linear infinite}.pin.nwk::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#00e5ff}@keyframes rot{to{transform:rotate(360deg)}}
+.pin.nwk{position:relative;width:28px;height:28px;background:transparent!important;border:5px solid rgba(255,255,255,.35);border-top-color:#00e5ff;border-right-color:#00e5ff;box-shadow:none;animation:rot .9s linear infinite}.pin.nwk::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#00e5ff}@keyframes rot{to{transform:rotate(360deg)}}.pin.mok{position:relative;width:28px;height:28px;background:transparent!important;border:5px solid rgba(255,255,255,.35);border-top-color:#ff5fa2;border-right-color:#ff5fa2;box-shadow:none;animation:rot 1.6s linear infinite}.pin.mok::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#00e5ff}
 .pin.sel{width:28px;height:28px;outline:5px solid var(--pick);outline-offset:0;border-width:4px}
 .me{width:22px;height:22px;border-radius:50%;background:#e01b1b;border:3px solid #fff;box-shadow:0 0 0 8px rgba(224,27,27,.3);pointer-events:none}
 .mlab{background:#fff;border:2px solid var(--ink);border-radius:2px;padding:3px 8px;font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none}.mk{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
@@ -162,8 +162,8 @@ async function start(){
   const pages=Math.max(1,Math.ceil(SALL.length/PG));
   const drawPage=(fit)=>{gOv.forEach(o=>o.setMap(null));gOv=[];const ch=$('chips').querySelector('[data-k="갈곳"]'),vis=!ch||ch.classList.contains('on');const bb=new K.LatLngBounds();
     SALL.slice(pg*PG,pg*PG+PG).forEach((x,j)=>{const i=pg*PG+j,pos=LL(x.y,x.x),el=document.createElement('div'),pc=PK[kOf(x)].c;
-      const nw=!!x.n;
-      el.className='pin gd'+(nw?' nwk':'')+(i<1?' nx':'')+(i===0?' now':'');if(!nw)el.style.background=pc;el.style.setProperty('--c',pc);el.title='갈 곳 '+(i+1);
+      const nw=!!x.n,mo=!nw&&!!x.w;/* x.w: 새 매물이 지나고 한 달 안 */
+      el.className='pin gd'+(nw?' nwk':mo?' mok':'')+(i<1?' nx':'')+(i===0?' now':'');if(!nw&&!mo)el.style.background=pc;el.style.setProperty('--c',pc);el.title='갈 곳 '+(i+1);
       el.onclick=e=>{e.stopPropagation();if(mode)return;PIN='';ci=i;pop.setMap(null);window.IMCARD&&window.IMCARD()};
       const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:i<1?30:28-rkOf(x),map:vis?map:null});gOv.push(ov);bb.extend(pos);if(fit===false){bounds.extend(pos);nb++}});
     GR.갈곳=(GR.갈곳L||[]).concat(gOv);
