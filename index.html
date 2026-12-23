@@ -23,17 +23,48 @@
   <small>티맵이 자동으로 안 열리면 파란 버튼을 눌러 주세요.</small>
 </main>
 <script>
+/* 티맵 연결: 위치(y,x)가 주소에 있으면 바로 길안내. 없으면 카카오 주소 찾기로 지번 위치를 찾아 길안내, 그래도 없으면 티맵 주소 검색 */
 (function () {
-  var P = new URLSearchParams(location.search), q = P.get('q') || '', y = parseFloat(P.get('y')), x = parseFloat(P.get('x'));
-  var at = y > 33 && y < 39 && x > 124 && x < 132; // 좌표가 있으면 검색 대신 바로 길안내
+  var KEY = 'f066c2f237a991563baeb0beaeb49a91'; // map.html과 같은 카카오 키 (이 도메인에서만 작동)
+  var P = new URLSearchParams(location.search), q = (P.get('q') || '').trim(), y = parseFloat(P.get('y')), x = parseFloat(P.get('x'));
+  var android = /Android/i.test(navigator.userAgent), e = encodeURIComponent(q), sent = false;
+  var ok = function (la, ln) { return la > 33 && la < 39 && ln > 124 && ln < 132; };
   document.getElementById('addr').textContent = q || '주소가 없어요';
-  var e = encodeURIComponent(q);
-  var android = /Android/i.test(navigator.userAgent);
-  var go = at ? 'route?goalname=' + e + '&goalx=' + x + '&goaly=' + y : 'search?name=' + e;
-  var tmap = android ? 'intent://' + go + '#Intent;scheme=tmap;package=com.skt.tmap.ku;end' : 'tmap://' + go;
-  document.getElementById('go').href = tmap;
-  document.getElementById('kk').href = at ? 'https://map.kakao.com/link/to/' + e + ',' + y + ',' + x : 'https://map.kakao.com/link/search/' + e;
-  if (q) setTimeout(function () { location.href = tmap; }, 200);
+  function links(at) {
+    var go = at ? 'route?goalname=' + e + '&goalx=' + at.x + '&goaly=' + at.y : 'search?name=' + e;
+    var tmap = android ? 'intent://' + go + '#Intent;scheme=tmap;package=com.skt.tmap.ku;end' : 'tmap://' + go;
+    document.getElementById('go').href = tmap;
+    document.getElementById('kk').href = at ? 'https://map.kakao.com/link/to/' + e + ',' + at.y + ',' + at.x : 'https://map.kakao.com/link/search/' + e;
+    return tmap;
+  }
+  function open(at) { if (sent) return; sent = true; location.href = links(at); }
+  links(ok(y, x) ? { y: y, x: x } : null);
+  if (!q) return;
+  if (ok(y, x)) { open({ y: y, x: x }); return; }
+  var jb = (q.match(/(산?\d+(?:-\d+)?)$/) || [])[1];
+  if (!jb) { open(null); return; }
+  document.getElementById('go').addEventListener('click', function () { sent = true; }); // 기다리는 중에 직접 누르면 두 번 열지 않음
+  setTimeout(function () { open(null); }, 2500);
+  function find(a, next) {
+    new kakao.maps.services.Geocoder().addressSearch(a, function (rs, st) {
+      var h = st === kakao.maps.services.Status.OK && (rs || []).find(function (r) {
+        var d = r.address; return d && d.main_address_no && (d.mountain_yn === 'Y' ? '산' : '') + d.main_address_no + (d.sub_address_no ? '-' + d.sub_address_no : '') === jb;
+      });
+      h && ok(+h.y, +h.x) ? open({ y: +h.y, x: +h.x }) : next();
+    });
+  }
+  var s = document.createElement('script');
+  s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + KEY + '&libraries=services&autoload=false';
+  s.onerror = function () { open(null); };
+  s.onload = function () {
+    if (!window.kakao || !kakao.maps) { open(null); return; }
+    kakao.maps.load(function () {
+      find(q, function () { // 대소면이 읍으로 바뀌어 자료마다 다름
+        /대소[읍면]/.test(q) ? find(q.replace(/대소[읍면]/, function (m) { return m === '대소읍' ? '대소면' : '대소읍'; }), function () { open(null); }) : open(null);
+      });
+    });
+  };
+  document.head.appendChild(s);
 })();
 </script>
 </body>

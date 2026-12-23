@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,'Noto Sans KR
 <script>
 (async()=>{
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let D={s:[],d:[]};try{const h=location.hash.slice(1);if(h.startsWith('z=')){let b=h.slice(2).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);D=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}else D=JSON.parse(decodeURIComponent(h))}catch(e){}
+let D={s:[],d:[]};try{const h=location.hash.slice(1).split('&c=')[0];if(h.startsWith('z=')){let b=h.slice(2).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);D=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}else D=JSON.parse(decodeURIComponent(h))}catch(e){}
 const COL={공실:'#178a5c',사용중:'#d64545',거래완료:'#c98a00',못봄:'#8a96a6',패스:'#5d6878',기존매물:'#2a8fb8',접수:'#7a5cc7'};
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'});
 const lbl=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});

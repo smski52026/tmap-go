@@ -96,11 +96,14 @@ const MARK={공실:'공',사용중:'사',거래완료:'거',못봄:'못',패스:
 
 // 주소 뒤 #z=… (압축) 또는 #{…} (예전 방식) 읽기
 async function readHash(){
-  const h=location.hash.slice(1);if(!h)return {s:[],d:[]};
+  let h=location.hash.slice(1),hd=null;if(!h)return {s:[],d:[]};
+  /* 주소 끝 &c=: 퀘스트에서 [지도로]를 누른 순간의 '지금 보던 곳'(cu·cx·fo)과 방금 끝낸 곳(dn). 큰 자료(z)보다 이것이 최신 */
+  const ci=h.indexOf('&c=');if(h.startsWith('z=')&&ci>0){try{hd=JSON.parse(decodeURIComponent(h.slice(ci+3)))}catch(e){}h=h.slice(0,ci)}
+  const mix=D=>{if(!hd)return D;if('cu' in hd){D.cu=hd.cu;D.cx=hd.cx||null;D.fo=hd.fo}if(Array.isArray(hd.dn)){const n=new Set(hd.dn);D.s=(D.s||[]).filter(x=>!n.has(x.a))}return D};
   try{
     if(h.startsWith('z=')){let b=h.slice(2).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
       const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-      return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+      return mix(JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()))}
     return JSON.parse(decodeURIComponent(h));
   }catch(e){return {s:[],d:[]}}
 }
@@ -113,6 +116,17 @@ sc.onerror=fallback;
 sc.onload=()=>{if(!window.kakao||!kakao.maps){fallback();return}kakao.maps.load(()=>{if(loaded)return;loaded=true;clearTimeout(tm);start()})};
 document.head.appendChild(sc);
 
+/* 가까운 순서 짜기 (임장 퀘스트와 통합지도가 같은 코드): 서 있는 자리 150m 안 → 새 매물 전부 → 2km 안에서는 색 순위 → 가장 가까운 곳 */
+function prioOrder(L,st,here){const out=[],n=L.length;if(!n)return out;let py=st?st.y:L[0].y,px=st?st.x:L[0].x,left=n;const used=new Uint8Array(n),C=2,cy=v=>Math.floor(v*111/C),cx=v=>Math.floor(v*89/C),G=new Map(),nw=[];
+  const km=q=>{const dy=(q.y-py)*111,dx=(q.x-px)*89;return Math.sqrt(dy*dy+dx*dx)},take=i=>{const q=L[i];used[i]=1;left--;out.push(q.s);py=q.y;px=q.x;if(!q.n){const c=G.get(cy(q.y)+','+cx(q.x));c.splice(c.indexOf(i),1)}};
+  L.forEach((q,i)=>{if(q.n){nw.push(i);return}const k=cy(q.y)+','+cx(q.x),c=G.get(k);c?c.push(i):G.set(k,[i])});
+  if(here){let bi=-1,bk=.15;for(let i=0;i<n;i++){const d=km(L[i]);if(bi<0?d<=bk:d<bk){bk=d;bi=i}}if(bi>=0)take(bi)}
+  for(;;){let bi=-1,bk=1e18;for(const i of nw){if(used[i])continue;const k=100+km(L[i]);if(k<bk){bk=k;bi=i}}if(bi<0)break;take(bi)}
+  while(left){let bi=-1,bk=1e18;const see=i=>{const q=L[i],d=km(q),k=d<=2?q.k+d:1e6+d;if(k<bk||k===bk&&i<bi){bk=k;bi=i}};
+    if(left<60){for(let i=0;i<n;i++)if(!used[i])see(i)}
+    else{const y0=cy(py),x0=cx(px);for(let r=0;;r++){for(let y=y0-r;y<=y0+r;y++)for(let x=x0-r;x<=x0+r;x+=(y===y0-r||y===y0+r||!r)?1:2*r){const c=G.get(y+','+x);if(c)for(const i of c)see(i)}if(r&&bi>=0&&(bk<1e6||bk-1e6<=r*C))break}}
+    take(bi)}
+  return out}
 let ME=null;const GC=['#7a48e8','#ff4d2e','#ffb300','#2f8cff'],CATC=x=>x.c!=null?GC[x.c]:'#ffffff';
 async function start(){
   const D=await readHash();if(D.ap!=null)window.IMAPP=D.ap;window.addEventListener('hashchange',()=>location.reload());const K=kakao.maps,LL=(y,x)=>new K.LatLng(y,x);
@@ -160,14 +174,19 @@ async function start(){
     GR.갈곳L=[new K.Polyline({map,path:line,strokeWeight:7,strokeColor:'#ffffff',strokeOpacity:.85,zIndex:2}),new K.Polyline({map,path:line,strokeWeight:4,strokeColor:'#ef6a1c',strokeOpacity:1,strokeStyle:'shortdash',zIndex:3})];
   }
   const pages=Math.max(1,Math.ceil(SALL.length/PG));
-  const drawPage=(fit)=>{gOv.forEach(o=>o.setMap(null));gOv=[];const ch=$('chips').querySelector('[data-k="갈곳"]'),vis=!ch||ch.classList.contains('on');const bb=new K.LatLngBounds();
-    SALL.slice(pg*PG,pg*PG+PG).forEach((x,j)=>{const i=pg*PG+j,pos=LL(x.y,x.x),el=document.createElement('div'),pc=PK[kOf(x)].c;
-      const nw=!!x.n,mo=!nw&&!!x.w;/* x.w: 새 매물이 지나고 한 달 안 */
-      el.className='pin gd'+(nw?' nwk':mo?' mok':'')+(i<1?' nx':'')+(i===0?' now':'');if(!nw&&!mo)el.style.background=pc;el.style.setProperty('--c',pc);el.title='갈 곳 '+(i+1);
-      el.onclick=e=>{e.stopPropagation();if(mode)return;PIN='';ci=i;pop.setMap(null);window.IMCARD&&window.IMCARD()};
-      const ov=new K.CustomOverlay({position:pos,content:el,xAnchor:.5,yAnchor:.5,zIndex:i<1?30:28-rkOf(x),map:vis?map:null});gOv.push(ov);bb.extend(pos);if(fit===false){bounds.extend(pos);nb++}});
-    GR.갈곳=(GR.갈곳L||[]).concat(gOv);
-    if(fit===true&&gOv.length)map.setBounds(bb,130,60,60,60)};
+  /* 점은 한 번 만든 것을 다시 쓰고, 가까운 150곳부터 그린 뒤 나머지는 이어서 그림 (한꺼번에 5천 개를 만들면 휴대폰이 멈춤) */
+  const OV=new Map();let DRAWN=0;
+  const pinOf=(x,first)=>{let o=OV.get(x);const z=first?30:28-rkOf(x);
+    if(!o){const el=document.createElement('div'),pc=PK[kOf(x)].c,nw=!!x.n,mo=!nw&&!!x.w;/* x.w: 새 매물이 지나고 한 달 안 */
+      el.className='pin gd'+(nw?' nwk':mo?' mok':'');if(!nw&&!mo)el.style.background=pc;el.style.setProperty('--c',pc);el.title='갈 곳';
+      el.onclick=e=>{e.stopPropagation();if(mode)return;const i=SALL.indexOf(x);if(i<0)return;PIN='';ci=i;pop.setMap(null);window.IMCARD&&window.IMCARD()};
+      o={el,z,on:false,ov:new K.CustomOverlay({position:LL(x.y,x.x),content:el,xAnchor:.5,yAnchor:.5,zIndex:z})};OV.set(x,o)}
+    o.el.classList.toggle('nx',first);o.el.classList.toggle('now',first);if(o.z!==z){o.z=z;o.ov.setZIndex(z)}return o};
+  const drawPage=(fit)=>{const me=++DRAWN,arr=SALL.slice(),keep=new Set(arr),ch=$('chips').querySelector('[data-k="갈곳"]'),vis=!ch||ch.classList.contains('on'),bb=new K.LatLngBounds();
+    OV.forEach((o,x)=>{if(o.on&&(!vis||!keep.has(x))){o.on=false;o.ov.setMap(null)}});
+    arr.forEach(x=>{const p=LL(x.y,x.x);bb.extend(p);if(fit===false){bounds.extend(p);nb++}});
+    gOv=[];const out=gOv;let i=0;const step=()=>{if(me!==DRAWN)return;for(const end=Math.min(arr.length,i+(i?300:150));i<end;i++){const o=pinOf(arr[i],i<1);out[i]=o.ov;if(vis&&!o.on){o.on=true;o.ov.setMap(map)}}if(i<arr.length)setTimeout(step,0)};step();
+    if(fit===true&&arr.length)map.setBounds(bb,130,60,60,60)};
   window.IMREDRAW=()=>{drawPage('keep');window.IMCARD&&window.IMCARD()};
   // 위 체크 줄: 체크한 색만 지도에 보이고, '지금 갈 곳' 순서에도 체크한 색만 들어감. 개수는 고른 지역 기준
   let REGS=new Set();const mkChips=()=>{const bx=$('prio');if(!bx)return;const A=SALL0.filter(x=>!REGS.size||REGS.has(x.g));
@@ -180,8 +199,8 @@ async function start(){
   // 우선순위 순서: 서 있는 자리(150m 안)는 먼저, 그다음 2km 안에서는 순위 높은 색부터(같은 색은 가까운 순), 2km 안에 없으면 가장 가까운 곳
   const NEARKM=2,HEREKM=.15;
   const jn=x=>{const m=String(x.a).match(/(산)?\s*(\d+)(?:-(\d+))?$/);return m?(m[1]?1e5:0)+(+m[2])*1000+(+(m[3]||0)):9e9};
-  const byPrio=(arr,st)=>{const left=arr.slice().sort((a,b)=>a.y-b.y||a.x-b.x||rkOf(a)-rkOf(b)||jn(a)-jn(b)),out=[];let p=st||ME||D.st||left[0],here=!st&&!!ME;while(left.length){let bi=0,bk=1e18;
-    for(let i=0;i<left.length;i++){const dy=(left[i].y-p.y)*111,dx=(left[i].x-p.x)*89,q=Math.sqrt(dy*dy+dx*dx),k=here&&q<=HEREKM?q:left[i].n?100+q:q<=NEARKM?rkOf(left[i])*1e3+q:1e6+q;if(k<bk){bk=k;bi=i}}here=false;p=left.splice(bi,1)[0];out.push(p)}return out};
+  /* 순서는 임장 퀘스트 orderPrio와 똑같아야 함. 5천 곳을 매번 다 훑으면 느려서 2km 칸으로 나눠 둠 (결과는 예전과 같음) */
+  const byPrio=(arr,st)=>prioOrder(arr.slice().sort((a,b)=>a.y-b.y||a.x-b.x||rkOf(a)-rkOf(b)||jn(a)-jn(b)).map(x=>({s:x,y:x.y,x:x.x,k:rkOf(x)*1e3,n:!!x.n})),st||ME||D.st||null,!st&&!!ME);
   // 지역 고르기: 군(음성군·진천군) → 읍면. 고른 곳으로 지도 이동, 카드는 새 매물 먼저 그다음 가까운 순
   const emdOf=x=>(x.a||'').split(' ')[1]||'';
   const REG0=(SALL[0]&&SALL[0].g)||GUNS[0]||'';let EMD='',GOPEN=false;
